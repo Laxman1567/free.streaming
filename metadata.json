@@ -1,0 +1,6 @@
+{
+  "name": "Nachindhaa",
+  "description": "Unified entertainment directory for movies, anime, manga, streaming apps, live TV, and sports across regions, gated behind @_Nachindhaa on X.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

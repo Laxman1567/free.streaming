@@ -1,0 +1,130 @@
+import { ArrowUpRight, Check, Copy, Pencil, Trash2 } from 'lucide-react';
+import { useState } from 'react';
+import { DirectorySite, REGION_CODES, extractDomain } from '../data/directory';
+
+interface CompactTableProps {
+  sites: DirectorySite[];
+  manageMode: boolean;
+  onEdit: (site: DirectorySite) => void;
+  onDelete: (id: string) => void;
+}
+
+export function CompactTable({
+  sites,
+  manageMode,
+  onEdit,
+  onDelete,
+}: CompactTableProps) {
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+
+  const handleCopySingle = async (site: DirectorySite) => {
+    try {
+      await navigator.clipboard.writeText(site.url);
+      setCopiedId(site.id);
+      window.setTimeout(() => {
+        setCopiedId((prev) => (prev === site.id ? null : prev));
+      }, 1500);
+    } catch {
+      // Clipboard blocked
+    }
+  };
+
+  return (
+    <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#12141B]">
+      <table className="w-full border-collapse text-left text-sm">
+        <thead>
+          <tr className="border-b border-white/10 bg-[#0E1016] text-xs font-medium text-zinc-400">
+            <th className="w-14 px-4 py-2.5 font-mono-tabular">#</th>
+            <th className="px-4 py-2.5">Site Name</th>
+            <th className="px-4 py-2.5">Category</th>
+            <th className="px-4 py-2.5">Region</th>
+            <th className="px-4 py-2.5">URL</th>
+            <th className="px-4 py-2.5 text-right">Action</th>
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-white/6">
+          {sites.map((site, index) => {
+            const domain = extractDomain(site.url);
+            const regionCode = REGION_CODES[site.region] ?? site.region;
+            const isCopied = copiedId === site.id;
+            return (
+              <tr
+                key={site.id}
+                className="h-9 transition-colors hover:bg-white/[0.03]"
+              >
+                <td className="px-4 py-1.5 font-mono-tabular text-xs text-zinc-500">
+                  {String(index + 1).padStart(3, '0')}
+                </td>
+                <td className="px-4 py-1.5 font-medium text-white whitespace-nowrap">
+                  {site.name}
+                </td>
+                <td className="px-4 py-1.5 text-xs text-amber-400 whitespace-nowrap">
+                  {site.category}
+                </td>
+                <td className="px-4 py-1.5 text-xs text-zinc-300 whitespace-nowrap">
+                  <span className="font-mono-tabular text-zinc-400 mr-1.5">{regionCode}</span>
+                  <span>{site.region}</span>
+                </td>
+                <td className="px-4 py-1.5 font-mono-tabular text-xs text-zinc-400 max-w-[240px] truncate">
+                  {domain}
+                </td>
+                <td className="px-4 py-1.5 text-right whitespace-nowrap">
+                  {manageMode ? (
+                    <div className="inline-flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onEdit(site)}
+                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-zinc-300 hover:bg-white/10 hover:text-white cursor-pointer"
+                      >
+                        <Pencil className="h-3 w-3" aria-hidden="true" />
+                        <span>Edit</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onDelete(site.id)}
+                        className="inline-flex items-center gap-1 rounded px-2 py-1 text-xs text-red-300 hover:bg-red-500/15 cursor-pointer"
+                      >
+                        <Trash2 className="h-3 w-3" aria-hidden="true" />
+                        <span>Remove</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="inline-flex items-center gap-3">
+                      <button
+                        type="button"
+                        onClick={() => handleCopySingle(site)}
+                        aria-label={`Copy ${site.name} URL`}
+                        className="inline-flex items-center gap-1 text-xs text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="h-3.5 w-3.5 text-emerald-400" aria-hidden="true" />
+                            <span className="text-emerald-400">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Copy</span>
+                          </>
+                        )}
+                      </button>
+                      <a
+                        href={site.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors"
+                      >
+                        <span>Open</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </a>
+                    </div>
+                  )}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
