@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { ArrowUpRight, Check, Copy, ExternalLink, Pencil, Trash2 } from 'lucide-react';
-import { DirectorySite, REGION_CODES, extractDomain } from '../data/directory';
+import { DirectorySite, REGION_CODES, extractDomain, isSafeHttpUrl } from '../data/directory';
 
 interface SiteCardProps {
   site: DirectorySite;
@@ -13,6 +13,7 @@ export function SiteCard({ site, manageMode, onEdit, onDelete }: SiteCardProps) 
   const [copied, setCopied] = useState(false);
   const domain = extractDomain(site.url);
   const regionCode = REGION_CODES[site.region] ?? site.region;
+  const safeUrl = isSafeHttpUrl(site.url) ? site.url : '#';
 
   const handleCopy = async () => {
     try {
@@ -45,7 +46,7 @@ export function SiteCard({ site, manageMode, onEdit, onDelete }: SiteCardProps) 
       {/* Row 2: Website Open Option + Copy / Manage */}
       <div className="flex items-center justify-between gap-2">
         <a
-          href={site.url}
+          href={safeUrl}
           target="_blank"
           rel="noopener noreferrer"
           title={`Open ${site.name} (${site.url})`}
@@ -78,7 +79,7 @@ export function SiteCard({ site, manageMode, onEdit, onDelete }: SiteCardProps) 
         ) : (
           <div className="flex items-center gap-1.5 shrink-0">
             <a
-              href={site.url}
+              href={safeUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-0.5 rounded-md border border-white/10 bg-[#1B1F2B] px-2 py-1 text-[11px] font-medium text-amber-400 hover:border-amber-400/50 hover:text-amber-300 transition-colors whitespace-nowrap"

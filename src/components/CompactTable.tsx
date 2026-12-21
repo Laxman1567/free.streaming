@@ -1,6 +1,6 @@
 import { ArrowUpRight, Check, Copy, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
-import { DirectorySite, REGION_CODES, extractDomain } from '../data/directory';
+import { DirectorySite, REGION_CODES, extractDomain, isSafeHttpUrl } from '../data/directory';
 
 interface CompactTableProps {
   sites: DirectorySite[];
@@ -47,6 +47,7 @@ export function CompactTable({
             const domain = extractDomain(site.url);
             const regionCode = REGION_CODES[site.region] ?? site.region;
             const isCopied = copiedId === site.id;
+            const safeUrl = isSafeHttpUrl(site.url) ? site.url : '#';
             return (
               <tr
                 key={site.id}
@@ -109,7 +110,7 @@ export function CompactTable({
                         )}
                       </button>
                       <a
-                        href={site.url}
+                        href={safeUrl}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-xs font-semibold text-amber-400 hover:text-amber-300 transition-colors"

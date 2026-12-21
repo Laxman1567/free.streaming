@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Check,
@@ -6,7 +6,7 @@ import {
   Download,
   Globe,
   LayoutGrid,
-  Lock,
+  LogOut,
   Plus,
   Search,
   SlidersHorizontal,
@@ -16,13 +16,13 @@ import {
 import { AnimeLogo } from './components/AnimeLogo';
 import { CompactTable } from './components/CompactTable';
 import { FollowGate } from './components/FollowGate';
+import type { AuthStatus, DirectorySummary } from './components/FollowGate';
 import { ManageLinksModal } from './components/ManageLinksModal';
 import { SiteCard } from './components/SiteCard';
 import { TopBar } from './components/TopBar';
 import {
   CATEGORIES,
   CategoryId,
-  DEFAULT_SITES,
   DirectorySite,
   REGIONS,
   REGION_CODES,
@@ -30,47 +30,36 @@ import {
   X_HANDLE,
   X_PROFILE_URL,
   deduplicateSites,
-  normalizeUrlKey,
   siteMatchesRegion,
 } from './data/directory';
-
-const STORAGE_SITES_KEY = 'nachindhaa_directory_sites_v3';
-const STORAGE_UNLOCK_KEY = 'nachindhaa_follow_unlocked_v1';
-
-interface UnlockRecord {
-  unlocked: boolean;
-  handle: string;
-  unlockedAt: string;
-}
 
 function categoryAnchorId(cat: CategoryId): string {
   return `cat-${cat.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 }
 
-export default function App() {
-  const [unlockRecord, setUnlockRecord] = useState<UnlockRecord | null>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_UNLOCK_KEY);
-      if (!raw) return null;
-      const parsed = JSON.parse(raw) as UnlockRecord;
-      return parsed?.unlocked ? parsed : null;
-    } catch {
-      return null;
-    }
-  });
+const DEFAULT_SUMMARY: DirectorySummary = {
+  totalUniqueSites: 0,
+  categoryCount: CATEGORIES.length,
+  regionCount: REGIONS.length,
+};
 
-  const [sites, setSites] = useState<DirectorySite[]>(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_SITES_KEY);
-      if (!raw) return deduplicateSites(DEFAULT_SITES);
-      const parsed = JSON.parse(raw) as DirectorySite[];
-      return Array.isArray(parsed) && parsed.length > 0
-        ? deduplicateSites(parsed)
-        : deduplicateSites(DEFAULT_SITES);
-    } catch {
-      return deduplicateSites(DEFAULT_SITES);
-    }
-  });
+const DEFAULT_AUTH: AuthStatus = {
+  oauthConfigured: false,
+  authenticated: false,
+  isFollowing: false,
+  isOwner: false,
+  username: null,
+  displayName: null,
+  checkedAt: null,
+  verifyError: null,
+};
+
+export default function App() {
+  const [loadingAuth, setLoadingAuth] = useState(true);
+  const [summary, setSummary] = useState<DirectorySummary>(DEFAULT_SUMMARY);
+  const [authStatus, setAuthStatus] = useState<AuthStatus>(DEFAULT_AUTH);
+  const [sites, setSites] = useState<DirectorySite[]>([]);
+  const [loadingSites, setLoadingSites] = useState(false);
 
   const [selectedCategory, setSelectedCategory] = useState<'All' | CategoryId>('All');
   const [selectedRegion, setSelectedRegion] = useState<'All' | RegionId>('All');
@@ -80,15 +69,87 @@ export default function App() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [editingSite, setEditingSite] = useState<DirectorySite | null>(null);
   const [copiedVisible, setCopiedVisible] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
+  // Clear any legacy client-side bypass flag from earlier versions
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_SITES_KEY, JSON.stringify(sites));
+      localStorage.removeItem('nachindhaa_follow_unlocked_v1');
+      localStorage.removeItem('nachindhaa_directory_sites_v1');
+      localStorage.removeItem('nachindhaa_directory_sites_v2');
+      localStorage.removeItem('nachindhaa_directory_sites_v3');
     } catch {
-      // Ignore storage quota errors
+      // Ignore storage errors
     }
-  }, [sites]);
+  }, []);
+
+  const fetchProtectedDirectory = useCallback(async () => {
+    setLoadingSites(true);
+    try {
+      const resp = await fetch('/api/directory', { credentials: 'include' });
+      if (resp.status === 401 || resp.status === 403) {
+        setSites([]);
+        return false;
+      }
+      if (!resp.ok) {
+        return false;
+      }
+      const data = (await resp.json()) as { sites?: DirectorySite[] };
+      const clean = Array.isArray(data.sites) ? deduplicateSites(data.sites) : [];
+      setSites(clean);
+      setSummary((prev) => ({ ...prev, totalUniqueSites: clean.length }));
+      return true;
+    } catch {
+      setSites([]);
+      return false;
+    } finally {
+      setLoadingSites(false);
+    }
+  }, []);
+
+  const refreshStatusAndAccess = useCallback(async () => {
+    try {
+      const [summaryRes, statusRes] = await Promise.all([
+        fetch('/api/directory/summary', { credentials: 'include' }),
+        fetch('/api/auth/status', { credentials: 'include' }),
+      ]);
+
+      if (summaryRes.ok) {
+        const sData = (await summaryRes.json()) as DirectorySummary;
+        setSummary({
+          totalUniqueSites: sData.totalUniqueSites ?? 0,
+          categoryCount: sData.categoryCount ?? CATEGORIES.length,
+          regionCount: sData.regionCount ?? REGIONS.length,
+        });
+      }
+
+      if (statusRes.ok) {
+        const aData = (await statusRes.json()) as AuthStatus;
+        setAuthStatus(aData);
+        if (aData.authenticated && aData.isFollowing) {
+          const allowed = await fetchProtectedDirectory();
+          if (!allowed) {
+            setAuthStatus((prev) => ({ ...prev, isFollowing: false }));
+          }
+        } else {
+          setSites([]);
+        }
+      } else {
+        setAuthStatus(DEFAULT_AUTH);
+        setSites([]);
+      }
+    } catch {
+      setAuthStatus(DEFAULT_AUTH);
+      setSites([]);
+    } finally {
+      setLoadingAuth(false);
+    }
+  }, [fetchProtectedDirectory]);
+
+  useEffect(() => {
+    void refreshStatusAndAccess();
+  }, [refreshStatusAndAccess]);
 
   // Ctrl+K / Cmd+K search focus shortcut
   useEffect(() => {
@@ -102,26 +163,16 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleUnlock = (handle: string) => {
-    const record: UnlockRecord = {
-      unlocked: true,
-      handle,
-      unlockedAt: new Date().toISOString(),
-    };
-    setUnlockRecord(record);
+  const handleSignOut = async () => {
     try {
-      localStorage.setItem(STORAGE_UNLOCK_KEY, JSON.stringify(record));
-    } catch {
-      // Ignore storage errors
-    }
-  };
-
-  const handleLockGate = () => {
-    setUnlockRecord(null);
-    try {
-      localStorage.removeItem(STORAGE_UNLOCK_KEY);
-    } catch {
-      // Ignore storage errors
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'include',
+      });
+    } finally {
+      setSites([]);
+      setManageMode(false);
+      await refreshStatusAndAccess();
     }
   };
 
@@ -191,7 +242,6 @@ export default function App() {
     });
   }, [uniqueSites, selectedCategory, selectedRegion, searchQuery]);
 
-  // Group visible sites by category so every category stays cleanly divided
   const groupedSections = useMemo(() => {
     const catsToRender =
       selectedCategory === 'All' ? CATEGORIES : [selectedCategory];
@@ -270,41 +320,110 @@ export default function App() {
     URL.revokeObjectURL(blobUrl);
   };
 
-  const handleSaveSite = (sitePayload: DirectorySite) => {
-    setSites((prev) => {
-      const exists = prev.some((s) => s.id === sitePayload.id);
-      if (exists) {
-        return deduplicateSites(
-          prev.map((s) => (s.id === sitePayload.id ? sitePayload : s))
-        );
+  const handleSaveSite = async (sitePayload: DirectorySite): Promise<string | null> => {
+    setActionError(null);
+    const isEdit = Boolean(editingSite);
+    const endpoint = isEdit
+      ? `/api/directory/${encodeURIComponent(sitePayload.id)}`
+      : '/api/directory';
+    const method = isEdit ? 'PUT' : 'POST';
+
+    try {
+      const resp = await fetch(endpoint, {
+        method,
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(sitePayload),
+      });
+      const data = (await resp.json()) as { sites?: DirectorySite[]; error?: string };
+      if (!resp.ok) {
+        if (resp.status === 401 || resp.status === 403) {
+          await refreshStatusAndAccess();
+        }
+        return data.error || 'Could not save website.';
       }
-      return deduplicateSites([sitePayload, ...prev]);
-    });
-    setEditingSite(null);
-  };
-
-  const handleBulkAddSites = (incoming: DirectorySite[]): number => {
-    const existingKeys = new Set(uniqueSites.map((s) => normalizeUrlKey(s.url)));
-    const newUnique: DirectorySite[] = [];
-    for (const item of incoming) {
-      const key = normalizeUrlKey(item.url);
-      if (!existingKeys.has(key)) {
-        existingKeys.add(key);
-        newUnique.push(item);
+      if (Array.isArray(data.sites)) {
+        const clean = deduplicateSites(data.sites);
+        setSites(clean);
+        setSummary((prev) => ({ ...prev, totalUniqueSites: clean.length }));
       }
+      setEditingSite(null);
+      return null;
+    } catch {
+      return 'Network error while saving website.';
     }
-    if (newUnique.length > 0) {
-      setSites((prev) => deduplicateSites([...newUnique, ...prev]));
-    }
-    return newUnique.length;
   };
 
-  const handleDeleteSite = (id: string) => {
-    setSites((prev) => prev.filter((s) => s.id !== id));
+  const handleBulkAddSites = async (
+    incoming: DirectorySite[],
+  ): Promise<{ addedCount: number; error?: string }> => {
+    try {
+      const resp = await fetch('/api/directory/bulk', {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sites: incoming }),
+      });
+      const data = (await resp.json()) as {
+        addedCount?: number;
+        sites?: DirectorySite[];
+        error?: string;
+      };
+      if (!resp.ok) {
+        return { addedCount: 0, error: data.error || 'Bulk import failed.' };
+      }
+      if (Array.isArray(data.sites)) {
+        const clean = deduplicateSites(data.sites);
+        setSites(clean);
+        setSummary((prev) => ({ ...prev, totalUniqueSites: clean.length }));
+      }
+      return { addedCount: data.addedCount ?? 0 };
+    } catch {
+      return { addedCount: 0, error: 'Network error during bulk import.' };
+    }
   };
 
-  const handleResetDefaults = () => {
-    setSites(deduplicateSites(DEFAULT_SITES));
+  const handleDeleteSite = async (id: string) => {
+    setActionError(null);
+    try {
+      const resp = await fetch(`/api/directory/${encodeURIComponent(id)}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      });
+      const data = (await resp.json()) as { sites?: DirectorySite[]; error?: string };
+      if (!resp.ok) {
+        setActionError(data.error || 'Could not remove website.');
+        return;
+      }
+      if (Array.isArray(data.sites)) {
+        const clean = deduplicateSites(data.sites);
+        setSites(clean);
+        setSummary((prev) => ({ ...prev, totalUniqueSites: clean.length }));
+      }
+    } catch {
+      setActionError('Network error while removing website.');
+    }
+  };
+
+  const handleResetDefaults = async (): Promise<string | null> => {
+    try {
+      const resp = await fetch('/api/directory/reset', {
+        method: 'POST',
+        credentials: 'include',
+      });
+      const data = (await resp.json()) as { sites?: DirectorySite[]; error?: string };
+      if (!resp.ok) {
+        return data.error || 'Could not restore defaults.';
+      }
+      if (Array.isArray(data.sites)) {
+        const clean = deduplicateSites(data.sites);
+        setSites(clean);
+        setSummary((prev) => ({ ...prev, totalUniqueSites: clean.length }));
+      }
+      return null;
+    } catch {
+      return 'Network error while restoring defaults.';
+    }
   };
 
   const handleSelectTopNavCategory = (cat: 'All' | CategoryId) => {
@@ -332,14 +451,29 @@ export default function App() {
     setSearchQuery('');
   };
 
-  if (!unlockRecord?.unlocked) {
+  if (loadingAuth) {
+    return (
+      <div className="min-h-screen bg-[#0A0B0E] text-[#F3F4F6] flex items-center justify-center px-6">
+        <div className="flex items-center gap-3 text-sm text-zinc-400">
+          <AnimeLogo className="h-8 w-8" />
+          <span>Checking X follow verification...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // Strictly block access unless the server confirmed the visitor follows @_Nachindhaa
+  if (!authStatus.authenticated || !authStatus.isFollowing) {
     return (
       <FollowGate
-        totalUniqueSites={uniqueSites.length}
-        onUnlock={handleUnlock}
+        summary={summary}
+        authStatus={authStatus}
+        onStatusRefresh={refreshStatusAndAccess}
       />
     );
   }
+
+  const isOwner = authStatus.isOwner;
 
   return (
     <div id="top" className="min-h-screen bg-[#0A0B0E] text-[#F3F4F6]">
@@ -361,7 +495,9 @@ export default function App() {
                 16-Region Streaming Directory
               </span>
               <span aria-hidden="true">·</span>
-              <span>Unlocked for {unlockRecord.handle}</span>
+              <span className="text-emerald-400 font-medium">
+                Verified @{authStatus.username}
+              </span>
               <span aria-hidden="true">·</span>
               <a
                 href={X_PROFILE_URL}
@@ -391,29 +527,39 @@ export default function App() {
               </p>
             </div>
             <div className="flex items-center gap-2">
+              {isOwner && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditingSite(null);
+                    setIsModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add Link</span>
+                </button>
+              )}
               <button
                 type="button"
-                onClick={() => {
-                  setEditingSite(null);
-                  setIsModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-amber-500 px-3.5 py-2 text-xs font-semibold text-zinc-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Add Link</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleLockGate}
-                title="Preview Follow Gate"
+                onClick={handleSignOut}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 px-3 py-2 text-xs font-medium text-zinc-300 hover:border-white/25 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-                <span className="hidden sm:inline">Follow Gate</span>
+                <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Sign Out</span>
               </button>
             </div>
           </div>
         </section>
+
+        {actionError && (
+          <div
+            role="alert"
+            className="rounded-lg border border-red-500/30 bg-red-500/10 px-4 py-2.5 text-xs text-red-200"
+          >
+            {actionError}
+          </div>
+        )}
 
         {/* Search, Grid Cards / Compact Table, Copy Visible Links, Download .TXT */}
         <section id="directory" className="space-y-4">
@@ -513,18 +659,20 @@ export default function App() {
                 <span>Download .TXT</span>
               </button>
 
-              <button
-                type="button"
-                onClick={() => setManageMode((prev) => !prev)}
-                className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  manageMode
-                    ? 'border-amber-500 bg-amber-500/15 text-amber-300'
-                    : 'border-white/12 bg-[#12141B] text-zinc-300 hover:text-white'
-                }`}
-              >
-                <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{manageMode ? 'Done' : 'Edit'}</span>
-              </button>
+              {isOwner && (
+                <button
+                  type="button"
+                  onClick={() => setManageMode((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    manageMode
+                      ? 'border-amber-500 bg-amber-500/15 text-amber-300'
+                      : 'border-white/12 bg-[#12141B] text-zinc-300 hover:text-white'
+                  }`}
+                >
+                  <SlidersHorizontal className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>{manageMode ? 'Done' : 'Edit'}</span>
+                </button>
+              )}
             </div>
           </div>
 
@@ -639,7 +787,16 @@ export default function App() {
           )}
 
           {/* Divided Category Sections */}
-          {groupedSections.length > 0 ? (
+          {loadingSites ? (
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 pt-2">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-[74px] rounded-xl border border-white/10 bg-[#12141B] animate-pulse"
+                />
+              ))}
+            </div>
+          ) : groupedSections.length > 0 ? (
             <div className="space-y-8 pt-2">
               {groupedSections.map((group) => (
                 <section
@@ -673,7 +830,7 @@ export default function App() {
                         <SiteCard
                           key={site.id}
                           site={site}
-                          manageMode={manageMode}
+                          manageMode={isOwner && manageMode}
                           onEdit={(target) => {
                             setEditingSite(target);
                             setIsModalOpen(true);
@@ -685,7 +842,7 @@ export default function App() {
                   ) : (
                     <CompactTable
                       sites={group.items}
-                      manageMode={manageMode}
+                      manageMode={isOwner && manageMode}
                       onEdit={(target) => {
                         setEditingSite(target);
                         setIsModalOpen(true);
@@ -712,16 +869,18 @@ export default function App() {
                 >
                   Reset Filters
                 </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingSite(null);
-                    setIsModalOpen(true);
-                  }}
-                  className="rounded-lg border border-white/15 px-4 py-2 text-xs font-medium text-white hover:border-amber-400/50 transition-colors cursor-pointer"
-                >
-                  Add Site Here
-                </button>
+                {isOwner && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditingSite(null);
+                      setIsModalOpen(true);
+                    }}
+                    className="rounded-lg border border-white/15 px-4 py-2 text-xs font-medium text-white hover:border-amber-400/50 transition-colors cursor-pointer"
+                  >
+                    Add Site Here
+                  </button>
+                )}
               </div>
             </div>
           )}
@@ -756,40 +915,44 @@ export default function App() {
               <span>{X_HANDLE} on X</span>
               <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
             </a>
+            {isOwner && (
+              <button
+                type="button"
+                onClick={() => {
+                  setEditingSite(null);
+                  setIsModalOpen(true);
+                }}
+                className="hover:text-white transition-colors cursor-pointer"
+              >
+                Manage Links
+              </button>
+            )}
             <button
               type="button"
-              onClick={() => {
-                setEditingSite(null);
-                setIsModalOpen(true);
-              }}
-              className="hover:text-white transition-colors cursor-pointer"
-            >
-              Manage Links
-            </button>
-            <button
-              type="button"
-              onClick={handleLockGate}
+              onClick={handleSignOut}
               className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
             >
-              <Lock className="h-3 w-3" aria-hidden="true" />
-              <span>Preview Follow Gate</span>
+              <LogOut className="h-3 w-3" aria-hidden="true" />
+              <span>Sign Out</span>
             </button>
           </div>
         </div>
       </footer>
 
-      <ManageLinksModal
-        isOpen={isModalOpen}
-        editingSite={editingSite}
-        existingSites={uniqueSites}
-        onClose={() => {
-          setIsModalOpen(false);
-          setEditingSite(null);
-        }}
-        onSaveSite={handleSaveSite}
-        onBulkAddSites={handleBulkAddSites}
-        onResetDefaults={handleResetDefaults}
-      />
+      {isOwner && (
+        <ManageLinksModal
+          isOpen={isModalOpen}
+          editingSite={editingSite}
+          existingSites={uniqueSites}
+          onClose={() => {
+            setIsModalOpen(false);
+            setEditingSite(null);
+          }}
+          onSaveSite={handleSaveSite}
+          onBulkAddSites={handleBulkAddSites}
+          onResetDefaults={handleResetDefaults}
+        />
+      )}
     </div>
   );
 }

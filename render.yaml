@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: free-nachindhaa
+    runtime: node
+    plan: free
+    buildCommand: npm install --legacy-peer-deps && npm run build
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: APP_URL
+        value: https://free-nachindhaa.onrender.com
+      - key: X_CLIENT_ID
+        sync: false
+      - key: X_CLIENT_SECRET
+        sync: false
+      - key: X_TARGET_USER_ID
+        sync: false

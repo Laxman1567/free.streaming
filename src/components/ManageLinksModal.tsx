@@ -8,6 +8,7 @@ import {
   DirectorySite,
   REGIONS,
   RegionId,
+  isSafeHttpUrl,
   normalizeUrlKey,
 } from '../data/directory';
 
@@ -16,9 +17,9 @@ interface ManageLinksModalProps {
   editingSite: DirectorySite | null;
   existingSites: DirectorySite[];
   onClose: () => void;
-  onSaveSite: (site: DirectorySite) => void;
-  onBulkAddSites: (sites: DirectorySite[]) => number;
-  onResetDefaults: () => void;
+  onSaveSite: (site: DirectorySite) => Promise<string | null>;
+  onBulkAddSites: (sites: DirectorySite[]) => Promise<{ addedCount: number; error?: string }>;
+  onResetDefaults: () => Promise<string | null>;
 }
 
 export function ManageLinksModal({
@@ -80,7 +81,7 @@ export function ManageLinksModal({
     return /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
   };
 
-  const handleSingleSubmit = (e: React.FormEvent) => {
+  const handleSingleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setFormError(null);
 
@@ -90,10 +91,8 @@ export function ManageLinksModal({
       setFormError('Site name is required.');
       return;
     }
-    try {
-      new URL(normalizedUrl);
-    } catch {
-      setFormError('Please enter a valid website URL (e.g. https://example.com).');
+    if (!isSafeHttpUrl(normalizedUrl)) {
+      setFormError('Please enter a valid http:// or https:// website URL.');
       return;
     }
 
@@ -119,11 +118,15 @@ export function ManageLinksModal({
         `${category} source indexed for ${region}.`,
     };
 
-    onSaveSite(sitePayload);
+    const err = await onSaveSite(sitePayload);
+    if (err) {
+      setFormError(err);
+      return;
+    }
     onClose();
   };
 
-  const handleBulkSubmit = (e: React.FormEvent) => {
+  const handleBulkSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setBulkNotice(null);
 
@@ -187,7 +190,11 @@ export function ManageLinksModal({
       return;
     }
 
-    const addedCount = onBulkAddSites(parsed);
+    const { addedCount, error } = await onBulkAddSites(parsed);
+    if (error) {
+      setBulkNotice(error);
+      return;
+    }
     setBulkText('');
     setBulkNotice(
       addedCount > 0
@@ -266,7 +273,7 @@ export function ManageLinksModal({
                     required
                     value={name}
                     onChange={(e) => setName(e.target.value)}
-                    placeholder="e.g. 1Shows"
+                    placeholder="e.g. Example Site"
                     className="mt-1.5 w-full rounded-lg border border-white/12 bg-[#0D0F14] px-3.5 py-2 text-sm text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
                   />
                 </div>
@@ -390,8 +397,12 @@ export function ManageLinksModal({
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
-                          onClick={() => {
-                            onResetDefaults();
+                          onClick={async () => {
+                            const err = await onResetDefaults();
+                            if (err) {
+                              setFormError(err);
+                              return;
+                            }
                             setConfirmReset(false);
                             onClose();
                           }}
@@ -495,7 +506,7 @@ export function ManageLinksModal({
                   rows={6}
                   value={bulkText}
                   onChange={(e) => setBulkText(e.target.value)}
-                  placeholder={`https://www.1shows.org/\nanimepahe | https://animepahe.pw/ | Anime | Global\nMangaBall | https://mangaball.net/ | Manga | Global`}
+                  placeholder={`https://example.com/\nExample Anime | https://example.org/ | Anime | United States\nExample Manga | https://example.net/ | Manga | Japan`}
                   className="mt-1.5 w-full rounded-lg border border-white/12 bg-[#0D0F14] px-3.5 py-2.5 font-mono-tabular text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
                 />
               </div>
