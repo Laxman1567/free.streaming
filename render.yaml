@@ -8,11 +8,3 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: APP_URL
-        value: https://free-nachindhaa.onrender.com
-      - key: X_CLIENT_ID
-        sync: false
-      - key: X_CLIENT_SECRET
-        sync: false
-      - key: X_TARGET_USER_ID
-        sync: false

@@ -90,6 +90,7 @@ export const ACCESS_MODELS: AccessModel[] = ['Free', 'Paid', 'App / Tool'];
 export const X_PROFILE_URL = 'https://x.com/_Nachindhaa';
 export const X_FOLLOW_INTENT_URL = 'https://x.com/intent/follow?screen_name=_Nachindhaa';
 export const X_HANDLE = '@_Nachindhaa';
+export { INITIAL_SITES } from './initialSites';
 
 export function siteMatchesRegion(site: DirectorySite, region: RegionId): boolean {
   if (site.region === region) return true;

@@ -16,7 +16,6 @@ import {
 import { AnimeLogo } from './components/AnimeLogo';
 import { CompactTable } from './components/CompactTable';
 import { FollowGate } from './components/FollowGate';
-import type { AuthStatus, DirectorySummary } from './components/FollowGate';
 import { ManageLinksModal } from './components/ManageLinksModal';
 import { SiteCard } from './components/SiteCard';
 import { TopBar } from './components/TopBar';
@@ -24,12 +23,15 @@ import {
   CATEGORIES,
   CategoryId,
   DirectorySite,
+  INITIAL_SITES,
   REGIONS,
   REGION_CODES,
   RegionId,
   X_HANDLE,
   X_PROFILE_URL,
   deduplicateSites,
+  isSafeHttpUrl,
+  normalizeUrlKey,
   siteMatchesRegion,
 } from './data/directory';
 
@@ -37,29 +39,33 @@ function categoryAnchorId(cat: CategoryId): string {
   return `cat-${cat.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 }
 
-const DEFAULT_SUMMARY: DirectorySummary = {
-  totalUniqueSites: 0,
-  categoryCount: CATEGORIES.length,
-  regionCount: REGIONS.length,
-};
+const UNLOCK_STORAGE_KEY = 'nachindhaa_follow_unlocked_v2';
+const SITES_STORAGE_KEY = 'nachindhaa_directory_sites_v4';
 
-const DEFAULT_AUTH: AuthStatus = {
-  oauthConfigured: false,
-  authenticated: false,
-  isFollowing: false,
-  isOwner: false,
-  username: null,
-  displayName: null,
-  checkedAt: null,
-  verifyError: null,
-};
+function loadStoredSites(): DirectorySite[] {
+  try {
+    const raw = localStorage.getItem(SITES_STORAGE_KEY);
+    if (!raw) return deduplicateSites(INITIAL_SITES);
+    const parsed = JSON.parse(raw) as unknown;
+    if (!Array.isArray(parsed)) return deduplicateSites(INITIAL_SITES);
+    const clean = deduplicateSites(parsed as DirectorySite[]);
+    return clean.length > 0 ? clean : deduplicateSites(INITIAL_SITES);
+  } catch {
+    return deduplicateSites(INITIAL_SITES);
+  }
+}
+
+function loadUnlockState(): boolean {
+  try {
+    return localStorage.getItem(UNLOCK_STORAGE_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 export default function App() {
-  const [loadingAuth, setLoadingAuth] = useState(true);
-  const [summary, setSummary] = useState<DirectorySummary>(DEFAULT_SUMMARY);
-  const [authStatus, setAuthStatus] = useState<AuthStatus>(DEFAULT_AUTH);
-  const [sites, setSites] = useState<DirectorySite[]>([]);
-  const [loadingSites, setLoadingSites] = useState(false);
+  const [unlocked, setUnlocked] = useState<boolean>(loadUnlockState);
+  const [sites, setSites] = useState<DirectorySite[]>(loadStoredSites);
 
   const [selectedCategory, setSelectedCategory] = useState<'All' | CategoryId>('All');
   const [selectedRegion, setSelectedRegion] = useState<'All' | RegionId>('All');
@@ -72,84 +78,16 @@ export default function App() {
   const [actionError, setActionError] = useState<string | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
 
-  // Clear any legacy client-side bypass flag from earlier versions
-  useEffect(() => {
+  const persistSites = useCallback((next: DirectorySite[]) => {
+    const clean = deduplicateSites(next);
+    setSites(clean);
     try {
-      localStorage.removeItem('nachindhaa_follow_unlocked_v1');
-      localStorage.removeItem('nachindhaa_directory_sites_v1');
-      localStorage.removeItem('nachindhaa_directory_sites_v2');
-      localStorage.removeItem('nachindhaa_directory_sites_v3');
+      localStorage.setItem(SITES_STORAGE_KEY, JSON.stringify(clean));
     } catch {
-      // Ignore storage errors
+      // Ignore storage quota errors
     }
+    return clean;
   }, []);
-
-  const fetchProtectedDirectory = useCallback(async () => {
-    setLoadingSites(true);
-    try {
-      const resp = await fetch('/api/directory', { credentials: 'include' });
-      if (resp.status === 401 || resp.status === 403) {
-        setSites([]);
-        return false;
-      }
-      if (!resp.ok) {
-        return false;
-      }
-      const data = (await resp.json()) as { sites?: DirectorySite[] };
-      const clean = Array.isArray(data.sites) ? deduplicateSites(data.sites) : [];
-      setSites(clean);
-      setSummary((prev) => ({ ...prev, totalUniqueSites: clean.length }));
-      return true;
-    } catch {
-      setSites([]);
-      return false;
-    } finally {
-      setLoadingSites(false);
-    }
-  }, []);
-
-  const refreshStatusAndAccess = useCallback(async () => {
-    try {
-      const [summaryRes, statusRes] = await Promise.all([
-        fetch('/api/directory/summary', { credentials: 'include' }),
-        fetch('/api/auth/status', { credentials: 'include' }),
-      ]);
-
-      if (summaryRes.ok) {
-        const sData = (await summaryRes.json()) as DirectorySummary;
-        setSummary({
-          totalUniqueSites: sData.totalUniqueSites ?? 0,
-          categoryCount: sData.categoryCount ?? CATEGORIES.length,
-          regionCount: sData.regionCount ?? REGIONS.length,
-        });
-      }
-
-      if (statusRes.ok) {
-        const aData = (await statusRes.json()) as AuthStatus;
-        setAuthStatus(aData);
-        if (aData.authenticated && aData.isFollowing) {
-          const allowed = await fetchProtectedDirectory();
-          if (!allowed) {
-            setAuthStatus((prev) => ({ ...prev, isFollowing: false }));
-          }
-        } else {
-          setSites([]);
-        }
-      } else {
-        setAuthStatus(DEFAULT_AUTH);
-        setSites([]);
-      }
-    } catch {
-      setAuthStatus(DEFAULT_AUTH);
-      setSites([]);
-    } finally {
-      setLoadingAuth(false);
-    }
-  }, [fetchProtectedDirectory]);
-
-  useEffect(() => {
-    void refreshStatusAndAccess();
-  }, [refreshStatusAndAccess]);
 
   // Ctrl+K / Cmd+K search focus shortcut
   useEffect(() => {
@@ -163,16 +101,22 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const handleSignOut = async () => {
+  const handleUnlock = () => {
+    setUnlocked(true);
     try {
-      await fetch('/api/auth/logout', {
-        method: 'POST',
-        credentials: 'include',
-      });
-    } finally {
-      setSites([]);
-      setManageMode(false);
-      await refreshStatusAndAccess();
+      localStorage.setItem(UNLOCK_STORAGE_KEY, 'true');
+    } catch {
+      // Ignore storage errors
+    }
+  };
+
+  const handleLockGate = () => {
+    setUnlocked(false);
+    setManageMode(false);
+    try {
+      localStorage.removeItem(UNLOCK_STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
     }
   };
 
@@ -322,108 +266,59 @@ export default function App() {
 
   const handleSaveSite = async (sitePayload: DirectorySite): Promise<string | null> => {
     setActionError(null);
-    const isEdit = Boolean(editingSite);
-    const endpoint = isEdit
-      ? `/api/directory/${encodeURIComponent(sitePayload.id)}`
-      : '/api/directory';
-    const method = isEdit ? 'PUT' : 'POST';
-
-    try {
-      const resp = await fetch(endpoint, {
-        method,
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(sitePayload),
-      });
-      const data = (await resp.json()) as { sites?: DirectorySite[]; error?: string };
-      if (!resp.ok) {
-        if (resp.status === 401 || resp.status === 403) {
-          await refreshStatusAndAccess();
-        }
-        return data.error || 'Could not save website.';
-      }
-      if (Array.isArray(data.sites)) {
-        const clean = deduplicateSites(data.sites);
-        setSites(clean);
-        setSummary((prev) => ({ ...prev, totalUniqueSites: clean.length }));
-      }
-      setEditingSite(null);
-      return null;
-    } catch {
-      return 'Network error while saving website.';
+    if (!isSafeHttpUrl(sitePayload.url)) {
+      return 'A valid http:// or https:// URL is required.';
     }
+    const isEdit = Boolean(editingSite);
+    const key = normalizeUrlKey(sitePayload.url);
+    const duplicate = uniqueSites.find(
+      (s) => normalizeUrlKey(s.url) === key && (!isEdit || s.id !== sitePayload.id),
+    );
+    if (duplicate) {
+      return 'This website URL already exists in the directory.';
+    }
+
+    const next = isEdit
+      ? uniqueSites.map((s) => (s.id === sitePayload.id ? sitePayload : s))
+      : [sitePayload, ...uniqueSites];
+    persistSites(next);
+    setEditingSite(null);
+    return null;
   };
 
   const handleBulkAddSites = async (
     incoming: DirectorySite[],
   ): Promise<{ addedCount: number; error?: string }> => {
-    try {
-      const resp = await fetch('/api/directory/bulk', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ sites: incoming }),
-      });
-      const data = (await resp.json()) as {
-        addedCount?: number;
-        sites?: DirectorySite[];
-        error?: string;
-      };
-      if (!resp.ok) {
-        return { addedCount: 0, error: data.error || 'Bulk import failed.' };
+    const existingKeys = new Set(uniqueSites.map((s) => normalizeUrlKey(s.url)));
+    const added: DirectorySite[] = [];
+    for (const site of incoming) {
+      if (!isSafeHttpUrl(site.url)) continue;
+      const key = normalizeUrlKey(site.url);
+      if (!existingKeys.has(key)) {
+        existingKeys.add(key);
+        added.push(site);
       }
-      if (Array.isArray(data.sites)) {
-        const clean = deduplicateSites(data.sites);
-        setSites(clean);
-        setSummary((prev) => ({ ...prev, totalUniqueSites: clean.length }));
-      }
-      return { addedCount: data.addedCount ?? 0 };
-    } catch {
-      return { addedCount: 0, error: 'Network error during bulk import.' };
     }
+    if (added.length > 0) {
+      persistSites([...added, ...uniqueSites]);
+    }
+    return { addedCount: added.length };
   };
 
   const handleDeleteSite = async (id: string) => {
     setActionError(null);
-    try {
-      const resp = await fetch(`/api/directory/${encodeURIComponent(id)}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      const data = (await resp.json()) as { sites?: DirectorySite[]; error?: string };
-      if (!resp.ok) {
-        setActionError(data.error || 'Could not remove website.');
-        return;
-      }
-      if (Array.isArray(data.sites)) {
-        const clean = deduplicateSites(data.sites);
-        setSites(clean);
-        setSummary((prev) => ({ ...prev, totalUniqueSites: clean.length }));
-      }
-    } catch {
-      setActionError('Network error while removing website.');
-    }
+    persistSites(uniqueSites.filter((s) => s.id !== id));
   };
 
   const handleResetDefaults = async (): Promise<string | null> => {
+    setActionError(null);
     try {
-      const resp = await fetch('/api/directory/reset', {
-        method: 'POST',
-        credentials: 'include',
-      });
-      const data = (await resp.json()) as { sites?: DirectorySite[]; error?: string };
-      if (!resp.ok) {
-        return data.error || 'Could not restore defaults.';
-      }
-      if (Array.isArray(data.sites)) {
-        const clean = deduplicateSites(data.sites);
-        setSites(clean);
-        setSummary((prev) => ({ ...prev, totalUniqueSites: clean.length }));
-      }
-      return null;
+      localStorage.removeItem(SITES_STORAGE_KEY);
     } catch {
-      return 'Network error while restoring defaults.';
+      // Ignore storage errors
     }
+    setSites(deduplicateSites(INITIAL_SITES));
+    return null;
   };
 
   const handleSelectTopNavCategory = (cat: 'All' | CategoryId) => {
@@ -451,29 +346,20 @@ export default function App() {
     setSearchQuery('');
   };
 
-  if (loadingAuth) {
-    return (
-      <div className="min-h-screen bg-[#0A0B0E] text-[#F3F4F6] flex items-center justify-center px-6">
-        <div className="flex items-center gap-3 text-sm text-zinc-400">
-          <AnimeLogo className="h-8 w-8" />
-          <span>Checking X follow verification...</span>
-        </div>
-      </div>
-    );
-  }
-
-  // Strictly block access unless the server confirmed the visitor follows @_Nachindhaa
-  if (!authStatus.authenticated || !authStatus.isFollowing) {
+  if (!unlocked) {
     return (
       <FollowGate
-        summary={summary}
-        authStatus={authStatus}
-        onStatusRefresh={refreshStatusAndAccess}
+        summary={{
+          totalUniqueSites: uniqueSites.length,
+          categoryCount: CATEGORIES.length,
+          regionCount: REGIONS.length,
+        }}
+        onUnlock={handleUnlock}
       />
     );
   }
 
-  const isOwner = authStatus.isOwner;
+  const isOwner = true;
 
   return (
     <div id="top" className="min-h-screen bg-[#0A0B0E] text-[#F3F4F6]">
@@ -496,7 +382,7 @@ export default function App() {
               </span>
               <span aria-hidden="true">·</span>
               <span className="text-emerald-400 font-medium">
-                Verified @{authStatus.username}
+                Access Granted
               </span>
               <span aria-hidden="true">·</span>
               <a
@@ -542,11 +428,11 @@ export default function App() {
               )}
               <button
                 type="button"
-                onClick={handleSignOut}
+                onClick={handleLockGate}
                 className="inline-flex items-center gap-1.5 rounded-lg border border-white/12 px-3 py-2 text-xs font-medium text-zinc-300 hover:border-white/25 hover:text-white transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Sign Out</span>
+                <span>Lock Gate</span>
               </button>
             </div>
           </div>
@@ -787,16 +673,7 @@ export default function App() {
           )}
 
           {/* Divided Category Sections */}
-          {loadingSites ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 pt-2">
-              {Array.from({ length: 8 }).map((_, idx) => (
-                <div
-                  key={idx}
-                  className="h-[74px] rounded-xl border border-white/10 bg-[#12141B] animate-pulse"
-                />
-              ))}
-            </div>
-          ) : groupedSections.length > 0 ? (
+          {groupedSections.length > 0 ? (
             <div className="space-y-8 pt-2">
               {groupedSections.map((group) => (
                 <section
@@ -929,11 +806,11 @@ export default function App() {
             )}
             <button
               type="button"
-              onClick={handleSignOut}
+              onClick={handleLockGate}
               className="inline-flex items-center gap-1.5 hover:text-white transition-colors cursor-pointer"
             >
               <LogOut className="h-3 w-3" aria-hidden="true" />
-              <span>Sign Out</span>
+              <span>Lock Gate</span>
             </button>
           </div>
         </div>
