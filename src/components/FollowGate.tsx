@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ArrowUpRight,
   Lock,
@@ -46,10 +46,14 @@ export function FollowGate({
   const [connecting, setConnecting] = useState(false);
   const [rechecking, setRechecking] = useState(false);
   const [signingOut, setSigningOut] = useState(false);
+  const [waitingForReturn, setWaitingForReturn] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const popupRef = useRef<Window | null>(null);
   const pollTimerRef = useRef<number | null>(null);
+  const recheckingRef = useRef(false);
+  const followOpenedRef = useRef(false);
+  const lastAutoRecheckRef = useRef(0);
 
   const stopPolling = () => {
     if (pollTimerRef.current !== null) {
@@ -133,46 +137,107 @@ export function FollowGate({
     }
   };
 
-  const handleRecheckFollow = async () => {
-    setError(null);
-    setNotice(null);
-    setRechecking(true);
-
-    try {
-      const response = await fetch('/api/auth/recheck', {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-      });
-      const data = (await response.json()) as {
-        isFollowing?: boolean;
-        verifyError?: string | null;
-        error?: string;
-        username?: string;
-      };
-
-      if (!response.ok) {
-        setError(data.error || 'Could not re-check follow status.');
-        await onStatusRefresh();
-        return;
-      }
-
-      if (data.isFollowing) {
-        setNotice(`Verified! @${data.username} follows ${X_HANDLE}. Loading directory...`);
-      } else if (data.verifyError) {
-        setError(data.verifyError);
-      } else {
-        setError(
-          `Still not following ${X_HANDLE} on @${data.username}. Please follow on X first, then re-check.`,
-        );
-      }
-      await onStatusRefresh();
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : 'Network error while verifying follow status.',
+  const handleRecheckFollow = useCallback(
+    async (isAutoCheck = false) => {
+      if (recheckingRef.current) return;
+      recheckingRef.current = true;
+      setError(null);
+      setNotice(
+        isAutoCheck
+          ? `Checking X to confirm you follow ${X_HANDLE}...`
+          : null,
       );
-    } finally {
-      setRechecking(false);
+      setRechecking(true);
+
+      try {
+        const response = await fetch('/api/auth/recheck', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const data = (await response.json()) as {
+          isFollowing?: boolean;
+          verifyError?: string | null;
+          error?: string;
+          username?: string;
+        };
+
+        if (!response.ok) {
+          setNotice(null);
+          setError(data.error || 'Could not re-check follow status.');
+          await onStatusRefresh();
+          return;
+        }
+
+        if (data.isFollowing) {
+          setWaitingForReturn(false);
+          followOpenedRef.current = false;
+          setNotice(
+            `Verified! @${data.username} follows ${X_HANDLE}. Entering directory...`,
+          );
+        } else if (data.verifyError) {
+          setNotice(null);
+          setError(data.verifyError);
+        } else {
+          setNotice(null);
+          setError(
+            `Still not following ${X_HANDLE} on @${data.username}. Please follow on X first, then return here or click Re-check.`,
+          );
+        }
+        await onStatusRefresh();
+      } catch (err) {
+        setNotice(null);
+        setError(
+          err instanceof Error
+            ? err.message
+            : 'Network error while verifying follow status.',
+        );
+      } finally {
+        recheckingRef.current = false;
+        setRechecking(false);
+      }
+    },
+    [onStatusRefresh],
+  );
+
+  // When a signed-in non-follower clicks Follow and returns to this tab,
+  // automatically re-verify strictly against the server (never auto-unlock).
+  const isDeniedSignedIn = authStatus.authenticated && !authStatus.isFollowing;
+
+  useEffect(() => {
+    if (!isDeniedSignedIn) {
+      followOpenedRef.current = false;
+      setWaitingForReturn(false);
+      return;
+    }
+
+    const triggerReturnCheck = () => {
+      if (document.visibilityState !== 'visible') return;
+      if (!followOpenedRef.current) return;
+      const now = Date.now();
+      if (now - lastAutoRecheckRef.current < 4000) return;
+      lastAutoRecheckRef.current = now;
+      followOpenedRef.current = false;
+      setWaitingForReturn(false);
+      void handleRecheckFollow(true);
+    };
+
+    window.addEventListener('focus', triggerReturnCheck);
+    document.addEventListener('visibilitychange', triggerReturnCheck);
+    return () => {
+      window.removeEventListener('focus', triggerReturnCheck);
+      document.removeEventListener('visibilitychange', triggerReturnCheck);
+    };
+  }, [isDeniedSignedIn, handleRecheckFollow]);
+
+  const handleFollowLinkClick = () => {
+    if (isDeniedSignedIn) {
+      followOpenedRef.current = true;
+      setWaitingForReturn(true);
+      setError(null);
+      setNotice(
+        `Follow ${X_HANDLE} on X, then switch back to this tab to verify and enter automatically.`,
+      );
     }
   };
 
@@ -192,7 +257,6 @@ export function FollowGate({
   };
 
   const callbackUrlDisplay = `${window.location.origin}/auth/callback`;
-  const isDeniedSignedIn = authStatus.authenticated && !authStatus.isFollowing;
 
   return (
     <div className="min-h-screen bg-[#0A0B0E] text-[#F3F4F6] flex flex-col justify-between">
@@ -344,15 +408,18 @@ export function FollowGate({
                   href={X_FOLLOW_INTENT_URL}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={handleFollowLinkClick}
                   className="inline-flex items-center justify-center gap-2 rounded-lg bg-amber-500 px-6 py-3 text-sm font-semibold text-zinc-950 hover:bg-amber-400 transition-colors whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
                 >
-                  <span>Follow {X_HANDLE} on X</span>
+                  <span>
+                    {waitingForReturn ? `Waiting for Follow...` : `Follow ${X_HANDLE} on X`}
+                  </span>
                   <ArrowUpRight className="h-4 w-4" aria-hidden="true" />
                 </a>
 
                 <button
                   type="button"
-                  onClick={handleRecheckFollow}
+                  onClick={() => void handleRecheckFollow(false)}
                   disabled={rechecking}
                   className="inline-flex items-center justify-center gap-2 rounded-lg border border-white/15 bg-white/5 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10 disabled:opacity-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
