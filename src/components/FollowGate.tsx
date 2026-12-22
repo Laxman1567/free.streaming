@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
-import { X_HANDLE, X_PROFILE_URL } from '../data/directory';
+import { CATEGORIES, X_HANDLE, X_PROFILE_URL } from '../data/directory';
 import { AnimeLogo } from './AnimeLogo';
+import { CategoryIcon } from './CategoryIcon';
 
 export interface DirectorySummary {
   totalUniqueSites: number;
@@ -148,8 +149,23 @@ export function FollowGate({ summary, onUnlock }: FollowGateProps) {
             </a>
           </div>
 
+          {/* Category Logo Preview Strip */}
+          <div className="mt-7 grid grid-cols-2 gap-2 sm:grid-cols-3">
+            {CATEGORIES.map((category) => (
+              <div
+                key={category}
+                className="flex items-center gap-2.5 rounded-xl border border-white/8 bg-[#0E1016] px-3 py-2.5"
+              >
+                <CategoryIcon category={category} showBadge />
+                <span className="text-xs font-medium text-zinc-200 leading-tight">
+                  {category}
+                </span>
+              </div>
+            ))}
+          </div>
+
           {/* Live Index Summary */}
-          <div className="mt-8 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
+          <div className="mt-6 grid grid-cols-3 gap-4 border-t border-white/10 pt-6">
             <div>
               <p className="font-mono-tabular text-2xl font-semibold text-white">
                 {summary.totalUniqueSites}

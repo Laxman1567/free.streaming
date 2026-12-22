@@ -1,6 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { CategoryId, X_HANDLE, X_PROFILE_URL } from '../data/directory';
 import { AnimeLogo } from './AnimeLogo';
+import { CategoryIcon } from './CategoryIcon';
 
 interface TopBarProps {
   activeCategory: 'All' | CategoryId;
@@ -34,7 +35,7 @@ export function TopBar({ activeCategory, onSelectCategory, onResetTop }: TopBarP
         </a>
 
         {/* Zone 2: Concise single-line Category Navigation */}
-        <nav className="hidden md:flex items-center gap-6 text-sm font-medium">
+        <nav className="hidden md:flex items-center gap-5 text-sm font-medium">
           {NAV_ITEMS.map((item) => {
             const isActive = activeCategory === item.category;
             return (
@@ -42,11 +43,12 @@ export function TopBar({ activeCategory, onSelectCategory, onResetTop }: TopBarP
                 key={item.category}
                 type="button"
                 onClick={() => onSelectCategory(item.category)}
-                className={`transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm ${
+                className={`inline-flex items-center gap-1.5 transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm ${
                   isActive ? 'text-amber-400' : 'text-zinc-400 hover:text-white'
                 }`}
               >
-                {item.label}
+                <CategoryIcon category={item.category} className="h-3.5 w-3.5" active={isActive} />
+                <span>{item.label}</span>
               </button>
             );
           })}

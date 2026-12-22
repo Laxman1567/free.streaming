@@ -1,6 +1,9 @@
 import { ArrowUpRight, Check, Copy, Pencil, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { DirectorySite, REGION_CODES, extractDomain, isSafeHttpUrl } from '../data/directory';
+import { CategoryIcon } from './CategoryIcon';
+import { RegionFlag } from './RegionFlag';
+import { SiteLogo } from './SiteLogo';
 
 interface CompactTableProps {
   sites: DirectorySite[];
@@ -57,14 +60,23 @@ export function CompactTable({
                   {String(index + 1).padStart(3, '0')}
                 </td>
                 <td className="px-4 py-1.5 font-medium text-white whitespace-nowrap">
-                  {site.name}
+                  <div className="inline-flex items-center gap-2">
+                    <SiteLogo name={site.name} url={site.url} category={site.category} size="sm" />
+                    <span>{site.name}</span>
+                  </div>
                 </td>
-                <td className="px-4 py-1.5 text-xs text-amber-400 whitespace-nowrap">
-                  {site.category}
+                <td className="px-4 py-1.5 text-xs text-zinc-200 whitespace-nowrap">
+                  <div className="inline-flex items-center gap-1.5">
+                    <CategoryIcon category={site.category} className="h-3.5 w-3.5" />
+                    <span>{site.category}</span>
+                  </div>
                 </td>
                 <td className="px-4 py-1.5 text-xs text-zinc-300 whitespace-nowrap">
-                  <span className="font-mono-tabular text-zinc-400 mr-1.5">{regionCode}</span>
-                  <span>{site.region}</span>
+                  <div className="inline-flex items-center gap-1.5">
+                    <RegionFlag region={site.region} size="sm" />
+                    <span className="font-mono-tabular text-zinc-400">{regionCode}</span>
+                    <span>{site.region}</span>
+                  </div>
                 </td>
                 <td className="px-4 py-1.5 font-mono-tabular text-xs text-zinc-400 max-w-[240px] truncate">
                   {domain}

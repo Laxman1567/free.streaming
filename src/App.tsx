@@ -14,9 +14,11 @@ import {
   X,
 } from 'lucide-react';
 import { AnimeLogo } from './components/AnimeLogo';
+import { CategoryIcon } from './components/CategoryIcon';
 import { CompactTable } from './components/CompactTable';
 import { FollowGate } from './components/FollowGate';
 import { ManageLinksModal } from './components/ManageLinksModal';
+import { RegionFlag } from './components/RegionFlag';
 import { SiteCard } from './components/SiteCard';
 import { TopBar } from './components/TopBar';
 import {
@@ -372,7 +374,7 @@ export default function App() {
         }}
       />
 
-      <main className="mx-auto max-w-[1380px] px-5 sm:px-6 py-6 space-y-6">
+      <main className="mx-auto max-w-[1440px] px-5 sm:px-6 py-6 space-y-6">
         {/* Compact Workspace Header Bar */}
         <section className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#12141B] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
@@ -573,6 +575,11 @@ export default function App() {
                   : 'border border-white/10 bg-[#12141B] text-zinc-300 hover:border-white/25 hover:text-white'
               }`}
             >
+              <CategoryIcon
+                category="All"
+                className="h-3.5 w-3.5"
+                active={selectedCategory === 'All'}
+              />
               <span>All Categories</span>
               <span className="font-mono-tabular opacity-75">
                 {selectedRegion === 'All'
@@ -594,6 +601,7 @@ export default function App() {
                       : 'border border-white/10 bg-[#12141B] text-zinc-300 hover:border-white/25 hover:text-white'
                   }`}
                 >
+                  <CategoryIcon category={category} className="h-3.5 w-3.5" active={active} />
                   <span>{category}</span>
                   <span className="font-mono-tabular opacity-75">
                     {categoryCounts[category]}
@@ -625,6 +633,7 @@ export default function App() {
                     : 'border border-white/10 bg-[#12141B] text-zinc-300 hover:border-white/25 hover:text-white'
                 }`}
               >
+                <RegionFlag region="All" />
                 <span>All Regions</span>
                 <span className="font-mono-tabular opacity-75">{uniqueSites.length}</span>
               </button>
@@ -642,6 +651,7 @@ export default function App() {
                         : 'border border-white/10 bg-[#12141B] text-zinc-300 hover:border-white/25 hover:text-white'
                     }`}
                   >
+                    <RegionFlag region={region} size="sm" />
                     <span className="font-mono-tabular text-[11px] opacity-70">
                       {REGION_CODES[region]}
                     </span>
@@ -664,9 +674,10 @@ export default function App() {
                   key={group.category}
                   type="button"
                   onClick={() => handleJumpToCategory(group.category)}
-                  className="rounded-md border border-white/10 bg-[#12141B] px-2.5 py-1 text-xs text-zinc-300 hover:border-amber-400/45 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#12141B] px-2.5 py-1 text-xs text-zinc-300 hover:border-amber-400/45 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
                 >
-                  {group.category}
+                  <CategoryIcon category={group.category} className="h-3.5 w-3.5" />
+                  <span>{group.category}</span>
                 </button>
               ))}
             </div>
@@ -681,8 +692,9 @@ export default function App() {
                   id={categoryAnchorId(group.category)}
                   className="scroll-mt-20 space-y-3"
                 >
-                  <div className="flex items-center justify-between border-b border-white/10 pb-2">
+                  <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                     <div className="flex items-center gap-3">
+                      <CategoryIcon category={group.category} showBadge />
                       <h2 className="font-display text-base sm:text-lg font-semibold text-white">
                         {group.category}
                       </h2>
@@ -702,7 +714,7 @@ export default function App() {
                   </div>
 
                   {viewMode === 'grid' ? (
-                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                       {group.items.map((site) => (
                         <SiteCard
                           key={site.id}
