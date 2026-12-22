@@ -14,7 +14,11 @@ import {
   X,
 } from 'lucide-react';
 import { AnimeLogo } from './components/AnimeLogo';
-import { CategoryIcon } from './components/CategoryIcon';
+import {
+  CATEGORY_BUTTON_STYLES,
+  CATEGORY_TILE_STYLES,
+  CategoryIcon,
+} from './components/CategoryIcon';
 import { CompactTable } from './components/CompactTable';
 import { FollowGate } from './components/FollowGate';
 import { ManageLinksModal } from './components/ManageLinksModal';
@@ -323,14 +327,6 @@ export default function App() {
     return null;
   };
 
-  const handleSelectTopNavCategory = (cat: 'All' | CategoryId) => {
-    setSelectedCategory(cat);
-    const el = document.getElementById('directory');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
-
   const handleJumpToCategory = (cat: CategoryId) => {
     if (selectedCategory === 'All') {
       const target = document.getElementById(categoryAnchorId(cat));
@@ -366,8 +362,6 @@ export default function App() {
   return (
     <div id="top" className="min-h-screen bg-[#0A0B0E] text-[#F3F4F6]">
       <TopBar
-        activeCategory={selectedCategory}
-        onSelectCategory={handleSelectTopNavCategory}
         onResetTop={() => {
           setSelectedCategory('All');
           window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -564,47 +558,71 @@ export default function App() {
             </div>
           </div>
 
-          {/* Categories Filter Bar */}
-          <div className="flex flex-wrap items-center gap-2 border-b border-white/8 pb-4">
+          {/* Categories Tile Grid */}
+          <div className="grid grid-cols-2 gap-3 border-b border-white/8 pb-4 sm:grid-cols-3 lg:grid-cols-4">
             <button
               type="button"
               onClick={() => setSelectedCategory('All')}
-              className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`group relative flex min-h-[84px] flex-col justify-center gap-1 overflow-hidden rounded-xl border px-4 py-3 text-left transition-all duration-200 ease-out hover:-translate-y-1 hover:translate-x-0.5 motion-reduce:transform-none cursor-pointer ${
                 selectedCategory === 'All'
-                  ? 'bg-white text-zinc-950 font-semibold'
-                  : 'border border-white/10 bg-[#12141B] text-zinc-300 hover:border-white/25 hover:text-white'
+                  ? 'border-white bg-white text-zinc-950 shadow-lg shadow-white/15'
+                  : 'border-white/10 bg-[#131722] text-white hover:border-amber-400/60 hover:bg-amber-500/10'
               }`}
             >
+              <span
+                aria-hidden="true"
+                className={`absolute inset-y-0 left-0 w-1 ${
+                  selectedCategory === 'All' ? 'bg-zinc-950/20' : 'bg-white/60'
+                }`}
+              />
               <CategoryIcon
                 category="All"
-                className="h-3.5 w-3.5"
+                className="h-5 w-5"
                 active={selectedCategory === 'All'}
               />
-              <span>All Categories</span>
-              <span className="font-mono-tabular opacity-75">
+              <span className="font-display text-sm sm:text-[15px] font-bold leading-tight">
+                Everything
+              </span>
+              <span
+                className={`font-mono-tabular text-xs ${
+                  selectedCategory === 'All' ? 'text-zinc-700' : 'text-zinc-400'
+                }`}
+              >
                 {selectedRegion === 'All'
                   ? uniqueSites.length
-                  : uniqueSites.filter((s) => siteMatchesRegion(s, selectedRegion)).length}
+                  : uniqueSites.filter((s) => siteMatchesRegion(s, selectedRegion)).length}{' '}
+                entries
               </span>
             </button>
 
             {CATEGORIES.map((category) => {
               const active = selectedCategory === category;
+              const style = CATEGORY_TILE_STYLES[category];
               return (
                 <button
                   key={category}
                   type="button"
                   onClick={() => setSelectedCategory(category)}
-                  className={`inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                    active
-                      ? 'bg-amber-500 text-zinc-950 font-semibold'
-                      : 'border border-white/10 bg-[#12141B] text-zinc-300 hover:border-white/25 hover:text-white'
+                  className={`group relative flex min-h-[84px] flex-col justify-center gap-1 overflow-hidden rounded-xl border px-4 py-3 pl-5 text-left transition-all duration-200 ease-out hover:-translate-y-1 hover:translate-x-0.5 motion-reduce:transform-none cursor-pointer ${
+                    active ? style.active : style.inactive
                   }`}
                 >
-                  <CategoryIcon category={category} className="h-3.5 w-3.5" active={active} />
-                  <span>{category}</span>
-                  <span className="font-mono-tabular opacity-75">
-                    {categoryCounts[category]}
+                  <span
+                    aria-hidden="true"
+                    className={`absolute inset-y-0 left-0 w-1.5 ${
+                      active ? 'bg-black/20' : style.stripe
+                    }`}
+                  />
+                  <CategoryIcon category={category} className="h-5 w-5" active={active} />
+                  <span className="font-display text-sm sm:text-[15px] font-bold leading-tight truncate">
+                    {category}
+                  </span>
+                  <span
+                    className={`font-mono-tabular text-xs ${
+                      active ? 'text-zinc-900/80' : 'text-zinc-400'
+                    }`}
+                  >
+                    {categoryCounts[category]} entries
                   </span>
                 </button>
               );
@@ -674,7 +692,7 @@ export default function App() {
                   key={group.category}
                   type="button"
                   onClick={() => handleJumpToCategory(group.category)}
-                  className="inline-flex items-center gap-1.5 rounded-md border border-white/10 bg-[#12141B] px-2.5 py-1 text-xs text-zinc-300 hover:border-amber-400/45 hover:text-white transition-colors whitespace-nowrap cursor-pointer"
+                  className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-medium transition-all duration-200 ease-out hover:-translate-y-0.5 hover:translate-x-0.5 motion-reduce:transform-none whitespace-nowrap cursor-pointer ${CATEGORY_BUTTON_STYLES[group.category].inactive}`}
                 >
                   <CategoryIcon category={group.category} className="h-3.5 w-3.5" />
                   <span>{group.category}</span>

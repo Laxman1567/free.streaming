@@ -36,6 +36,90 @@ const ICON_COLOR: Record<'All' | CategoryId, string> = {
   Apps: 'text-cyan-400',
 };
 
+export const CATEGORY_BUTTON_STYLES: Record<
+  CategoryId,
+  { active: string; inactive: string }
+> = {
+  'Movies & Shows': {
+    active: 'bg-orange-500 text-zinc-950 border border-orange-400 font-semibold shadow-md shadow-orange-500/20',
+    inactive:
+      'border border-white/10 bg-[#12141B] text-zinc-200 hover:border-orange-500/70 hover:bg-orange-500/15 hover:text-orange-300 hover:shadow-md hover:shadow-orange-500/15',
+  },
+  Anime: {
+    active: 'bg-rose-500 text-zinc-950 border border-rose-400 font-semibold shadow-md shadow-rose-500/20',
+    inactive:
+      'border border-white/10 bg-[#12141B] text-zinc-200 hover:border-rose-500/70 hover:bg-rose-500/15 hover:text-rose-300 hover:shadow-md hover:shadow-rose-500/15',
+  },
+  Manga: {
+    active: 'bg-sky-500 text-zinc-950 border border-sky-400 font-semibold shadow-md shadow-sky-500/20',
+    inactive:
+      'border border-white/10 bg-[#12141B] text-zinc-200 hover:border-sky-500/70 hover:bg-sky-500/15 hover:text-sky-300 hover:shadow-md hover:shadow-sky-500/15',
+  },
+  'Live TV & Sports': {
+    active: 'bg-emerald-500 text-zinc-950 border border-emerald-400 font-semibold shadow-md shadow-emerald-500/20',
+    inactive:
+      'border border-white/10 bg-[#12141B] text-zinc-200 hover:border-emerald-500/70 hover:bg-emerald-500/15 hover:text-emerald-300 hover:shadow-md hover:shadow-emerald-500/15',
+  },
+  'Paid Services': {
+    active: 'bg-violet-500 text-zinc-950 border border-violet-400 font-semibold shadow-md shadow-violet-500/20',
+    inactive:
+      'border border-white/10 bg-[#12141B] text-zinc-200 hover:border-violet-500/70 hover:bg-violet-500/15 hover:text-violet-300 hover:shadow-md hover:shadow-violet-500/15',
+  },
+  Apps: {
+    active: 'bg-cyan-500 text-zinc-950 border border-cyan-400 font-semibold shadow-md shadow-cyan-500/20',
+    inactive:
+      'border border-white/10 bg-[#12141B] text-zinc-200 hover:border-cyan-500/70 hover:bg-cyan-500/15 hover:text-cyan-300 hover:shadow-md hover:shadow-cyan-500/15',
+  },
+};
+
+export const CATEGORY_TILE_STYLES: Record<
+  CategoryId,
+  { stripe: string; active: string; inactive: string }
+> = {
+  'Movies & Shows': {
+    stripe: 'bg-orange-500',
+    active:
+      'bg-orange-500 border-orange-400 text-zinc-950 shadow-lg shadow-orange-500/25',
+    inactive:
+      'bg-[#131722] border-white/10 text-white hover:border-orange-500/70 hover:bg-orange-500/15 hover:shadow-lg hover:shadow-orange-500/15',
+  },
+  Anime: {
+    stripe: 'bg-rose-500',
+    active:
+      'bg-rose-500 border-rose-400 text-zinc-950 shadow-lg shadow-rose-500/25',
+    inactive:
+      'bg-[#131722] border-white/10 text-white hover:border-rose-500/70 hover:bg-rose-500/15 hover:shadow-lg hover:shadow-rose-500/15',
+  },
+  Manga: {
+    stripe: 'bg-sky-500',
+    active:
+      'bg-sky-500 border-sky-400 text-zinc-950 shadow-lg shadow-sky-500/25',
+    inactive:
+      'bg-[#131722] border-white/10 text-white hover:border-sky-500/70 hover:bg-sky-500/15 hover:shadow-lg hover:shadow-sky-500/15',
+  },
+  'Live TV & Sports': {
+    stripe: 'bg-emerald-500',
+    active:
+      'bg-emerald-500 border-emerald-400 text-zinc-950 shadow-lg shadow-emerald-500/25',
+    inactive:
+      'bg-[#131722] border-white/10 text-white hover:border-emerald-500/70 hover:bg-emerald-500/15 hover:shadow-lg hover:shadow-emerald-500/15',
+  },
+  'Paid Services': {
+    stripe: 'bg-violet-500',
+    active:
+      'bg-violet-500 border-violet-400 text-zinc-950 shadow-lg shadow-violet-500/25',
+    inactive:
+      'bg-[#131722] border-white/10 text-white hover:border-violet-500/70 hover:bg-violet-500/15 hover:shadow-lg hover:shadow-violet-500/15',
+  },
+  Apps: {
+    stripe: 'bg-cyan-500',
+    active:
+      'bg-cyan-500 border-cyan-400 text-zinc-950 shadow-lg shadow-cyan-500/25',
+    inactive:
+      'bg-[#131722] border-white/10 text-white hover:border-cyan-500/70 hover:bg-cyan-500/15 hover:shadow-lg hover:shadow-cyan-500/15',
+  },
+};
+
 function renderIcon(category: 'All' | CategoryId, className: string) {
   switch (category) {
     case 'Movies & Shows':

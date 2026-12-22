@@ -104,7 +104,7 @@ export function SiteCard({ site, index, manageMode, onEdit, onDelete }: SiteCard
 
   return (
     <article
-      className={`group relative flex min-h-[150px] flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-[#12141B] p-4 pt-5 transition-all duration-200 ease-out hover:-translate-y-1.5 hover:translate-x-1 hover:shadow-lg hover:shadow-black/50 motion-reduce:transform-none ${accent.hoverBorder} hover:bg-[#171A24]`}
+      className={`group relative flex min-h-[158px] flex-col justify-between overflow-hidden rounded-xl border border-white/10 bg-[#12141B] p-4 pt-5 transition-all duration-200 ease-out hover:-translate-y-1.5 hover:translate-x-1 hover:shadow-lg hover:shadow-black/50 motion-reduce:transform-none ${accent.hoverBorder} hover:bg-[#171A24]`}
     >
       {/* Colored top bar per category */}
       <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-[4px] ${accent.topBar}`} />
