@@ -374,7 +374,7 @@ export default function App() {
         }}
       />
 
-      <main className="mx-auto max-w-[1440px] px-5 sm:px-6 py-6 space-y-6">
+      <main className="mx-auto max-w-[1600px] px-4 sm:px-6 py-5 space-y-5">
         {/* Compact Workspace Header Bar */}
         <section className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#12141B] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
@@ -450,8 +450,8 @@ export default function App() {
         )}
 
         {/* Search, Grid Cards / Compact Table, Copy Visible Links, Download .TXT */}
-        <section id="directory" className="space-y-4">
-          <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <section id="directory" className="scroll-mt-16 space-y-4">
+          <div className="sticky top-[61px] z-30 -mx-4 sm:-mx-6 flex flex-col gap-3 border-b border-white/10 bg-[#0A0B0E]/95 px-4 sm:px-6 py-3 backdrop-blur-md lg:flex-row lg:items-center lg:justify-between">
             {/* Search Bar with Ctrl+K hint */}
             <div className="relative flex-1 max-w-md">
               <Search
@@ -690,7 +690,7 @@ export default function App() {
                 <section
                   key={group.category}
                   id={categoryAnchorId(group.category)}
-                  className="scroll-mt-20 space-y-3"
+                  className="scroll-mt-36 space-y-3"
                 >
                   <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
                     <div className="flex items-center gap-3">
@@ -714,11 +714,12 @@ export default function App() {
                   </div>
 
                   {viewMode === 'grid' ? (
-                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                      {group.items.map((site) => (
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                      {group.items.map((site, idx) => (
                         <SiteCard
                           key={site.id}
                           site={site}
+                          index={idx}
                           manageMode={isOwner && manageMode}
                           onEdit={(target) => {
                             setEditingSite(target);
@@ -778,7 +779,7 @@ export default function App() {
 
       {/* Quiet Footer with Anime Logo & Access Granted */}
       <footer className="mt-14 border-t border-white/10 bg-[#0A0B0E]">
-        <div className="mx-auto flex max-w-[1380px] flex-col gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mx-auto flex max-w-[1600px] flex-col gap-4 px-4 sm:px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-400">
             <AnimeLogo className="h-6 w-6 shrink-0" />
             <span className="font-display text-sm font-semibold text-white">

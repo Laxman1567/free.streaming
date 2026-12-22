@@ -20,7 +20,7 @@ const NAV_ITEMS: Array<{ label: string; category: CategoryId }> = [
 export function TopBar({ activeCategory, onSelectCategory, onResetTop }: TopBarProps) {
   return (
     <header className="sticky top-0 z-40 border-b border-white/10 bg-[#0A0B0E]/92 backdrop-blur-md">
-      <div className="mx-auto flex max-w-[1380px] items-center justify-between gap-8 px-6 py-3.5">
+      <div className="mx-auto flex max-w-[1600px] items-center justify-between gap-8 px-4 sm:px-6 py-3.5">
         {/* Zone 1: Circular Logo + Wordmark */}
         <a
           href="#top"

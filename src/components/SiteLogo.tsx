@@ -5,7 +5,7 @@ interface SiteLogoProps {
   name: string;
   url: string;
   category?: CategoryId;
-  size?: 'sm' | 'md';
+  size?: 'sm' | 'md' | 'lg';
 }
 
 const FALLBACK_COLORS: Record<CategoryId, string> = {
@@ -21,10 +21,21 @@ export function SiteLogo({ name, url, category = 'Movies & Shows', size = 'md' }
   const [failed, setFailed] = useState(false);
   const domain = extractDomain(url);
   const initial = (name.trim().charAt(0) || domain.charAt(0) || '?').toUpperCase();
-  const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=64`;
-  const boxClass = size === 'sm' ? 'h-5 w-5 rounded' : 'h-7 w-7 rounded-md';
-  const imgClass = size === 'sm' ? 'h-3.5 w-3.5' : 'h-4.5 w-4.5';
-  const textClass = size === 'sm' ? 'text-[10px]' : 'text-xs';
+  const faviconUrl = `https://www.google.com/s2/favicons?domain=${encodeURIComponent(domain)}&sz=128`;
+
+  const boxClass =
+    size === 'lg'
+      ? 'h-10 w-10 rounded-lg'
+      : size === 'sm'
+        ? 'h-5 w-5 rounded'
+        : 'h-7 w-7 rounded-md';
+  const imgClass =
+    size === 'lg' ? 'h-7 w-7' : size === 'sm' ? 'h-3.5 w-3.5' : 'h-4.5 w-4.5';
+  const textClass = size === 'lg' ? 'text-base' : size === 'sm' ? 'text-[10px]' : 'text-xs';
+  const bgClass =
+    size === 'lg'
+      ? 'border-white/20 bg-white/95'
+      : 'border-white/10 bg-[#1B1F2B]';
 
   if (failed || !domain || !domain.includes('.')) {
     return (
@@ -39,7 +50,7 @@ export function SiteLogo({ name, url, category = 'Movies & Shows', size = 'md' }
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center overflow-hidden border border-white/10 bg-[#1B1F2B] ${boxClass}`}
+      className={`inline-flex shrink-0 items-center justify-center overflow-hidden border ${bgClass} ${boxClass}`}
     >
       <img
         src={faviconUrl}
