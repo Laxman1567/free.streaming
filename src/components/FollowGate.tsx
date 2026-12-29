@@ -1,7 +1,13 @@
-import { useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, CheckCircle2 } from 'lucide-react';
+import { ChangeEvent, useEffect, useRef, useState } from 'react';
+import { ArrowUpRight, CheckCircle2, RotateCcw } from 'lucide-react';
+import cartoonNightBg from '../assets/images/cartoon_night_bg_1798558275371.jpg';
 import { CATEGORIES, X_HANDLE, X_PROFILE_URL } from '../data/directory';
-import { AnimeLogo } from './AnimeLogo';
+import {
+  AnimeLogo,
+  hasCustomLogo,
+  resetCustomLogo,
+  saveCustomLogoFromFile,
+} from './AnimeLogo';
 import { CategoryIcon } from './CategoryIcon';
 
 export interface DirectorySummary {
@@ -17,8 +23,12 @@ interface FollowGateProps {
 
 export function FollowGate({ summary, onUnlock }: FollowGateProps) {
   const [unlocking, setUnlocking] = useState(false);
+  const [isCustomLogo, setIsCustomLogo] = useState<boolean>(() => hasCustomLogo());
+  const [logoError, setLogoError] = useState<string | null>(null);
+  const [logoNotice, setLogoNotice] = useState<string | null>(null);
   const timerRef = useRef<number | null>(null);
   const unlockedRef = useRef(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const finishUnlock = () => {
     if (unlockedRef.current) return;
@@ -63,19 +73,78 @@ export function FollowGate({ summary, onUnlock }: FollowGateProps) {
     }, 1500);
   };
 
+  const handleTriggerLogoUpload = () => {
+    setLogoError(null);
+    setLogoNotice(null);
+    fileInputRef.current?.click();
+  };
+
+  const handleLogoFileChange = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+
+    setLogoError(null);
+    setLogoNotice(null);
+    try {
+      await saveCustomLogoFromFile(file);
+      setIsCustomLogo(true);
+      setLogoNotice('Your custom logo has been saved.');
+      window.setTimeout(() => setLogoNotice(null), 2500);
+    } catch (err) {
+      setLogoError(
+        err instanceof Error ? err.message : 'Could not update logo.',
+      );
+    }
+  };
+
+  const handleResetLogo = () => {
+    resetCustomLogo();
+    setIsCustomLogo(false);
+    setLogoError(null);
+    setLogoNotice('Default logo restored.');
+    window.setTimeout(() => setLogoNotice(null), 2500);
+  };
+
   return (
-    <div className="min-h-screen bg-[#0A0B0E] text-[#F3F4F6] flex flex-col justify-between">
+    <div className="relative min-h-screen bg-[#0A0B0E] text-[#F3F4F6] flex flex-col justify-between overflow-x-clip">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-75"
+        style={{ backgroundImage: `url(${cartoonNightBg})` }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-[#0A0B0E]/45"
+      />
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        onChange={handleLogoFileChange}
+        className="sr-only"
+        aria-label="Upload custom logo"
+      />
+
       {/* Minimal Header */}
-      <header className="border-b border-white/10 bg-[#0A0B0E]/90">
+      <header className="relative z-10 border-b border-white/10 bg-[#0A0B0E]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-8 px-6 py-4">
           <div className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0">
-            <AnimeLogo className="h-7 w-7" />
+            <button
+              type="button"
+              onClick={handleTriggerLogoUpload}
+              title="Click to upload your own logo"
+              aria-label="Click to upload your own logo"
+              className="group relative rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+              <AnimeLogo className="h-7 w-7 transition-transform duration-500 ease-in-out group-hover:rotate-[360deg] motion-reduce:transform-none" />
+            </button>
             <span className="font-display text-lg font-semibold tracking-tight text-white">
               Nachindhaa
             </span>
           </div>
           <span className="hidden sm:inline-block text-xs text-zinc-400 whitespace-nowrap shrink-0">
-            Movies &amp; Shows · Anime · Manga · Live TV &amp; Sports · Paid Services · Apps
+            Movies &amp; Shows · Anime · Live TV &amp; Sports · Paid Services · Apps · Free Games · Music
           </span>
           <a
             href={X_PROFILE_URL}
@@ -90,23 +159,64 @@ export function FollowGate({ summary, onUnlock }: FollowGateProps) {
       </header>
 
       {/* Single-Step Follow Gate */}
-      <main className="mx-auto flex w-full max-w-[680px] flex-1 items-center px-6 py-12">
-        <section className="w-full rounded-2xl border border-white/10 bg-[#12141B] p-8 sm:p-10">
-          {/* Circular Anime Logo above X Account */}
+      <main className="relative z-10 mx-auto flex w-full max-w-[680px] flex-1 items-center px-6 py-12">
+        <section className="w-full rounded-2xl border border-white/12 bg-[#12141B]/72 backdrop-blur-md p-8 sm:p-10 shadow-2xl shadow-black/50">
+          {/* Clickable Rotating Circular Logo above X Account */}
           <div className="mb-6 flex items-center gap-4">
-            <AnimeLogo className="h-16 w-16 border-2 border-amber-500/60" />
-            <div>
+            <button
+              type="button"
+              onClick={handleTriggerLogoUpload}
+              title="Click to upload your own logo"
+              aria-label="Upload your own logo"
+              className="group relative shrink-0 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+            >
+              <AnimeLogo className="h-16 w-16 border-2 border-amber-500/60 transition-transform duration-500 ease-in-out group-hover:rotate-[360deg] motion-reduce:transform-none" />
+            </button>
+            <div className="min-w-0">
               <p className="font-display text-base font-semibold text-white">
                 Nachindhaa
               </p>
-              <a
-                href={X_PROFILE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-medium text-amber-400 hover:underline"
-              >
-                {X_HANDLE} on X
-              </a>
+              <div className="flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs">
+                <a
+                  href={X_PROFILE_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-amber-400 hover:underline"
+                >
+                  {X_HANDLE} on X
+                </a>
+                <span className="text-zinc-600" aria-hidden="true">·</span>
+                <button
+                  type="button"
+                  onClick={handleTriggerLogoUpload}
+                  className="text-zinc-400 hover:text-white transition-colors cursor-pointer"
+                >
+                  Click logo to change
+                </button>
+                {isCustomLogo && (
+                  <>
+                    <span className="text-zinc-600" aria-hidden="true">·</span>
+                    <button
+                      type="button"
+                      onClick={handleResetLogo}
+                      className="inline-flex items-center gap-1 text-zinc-400 hover:text-amber-300 transition-colors cursor-pointer"
+                    >
+                      <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                      <span>Reset</span>
+                    </button>
+                  </>
+                )}
+              </div>
+              {logoError && (
+                <p role="alert" className="mt-1 text-xs text-red-400">
+                  {logoError}
+                </p>
+              )}
+              {logoNotice && (
+                <p role="status" className="mt-1 text-xs text-emerald-400">
+                  {logoNotice}
+                </p>
+              )}
             </div>
           </div>
 
@@ -124,7 +234,7 @@ export function FollowGate({ summary, onUnlock }: FollowGateProps) {
             >
               {X_HANDLE}
             </a>{' '}
-            on X to open the full directory of movies, anime, manga, live TV, sports, and apps across 16 regions. You will be taken straight inside automatically after clicking Follow.
+            on X to open the full directory of movies, anime, free games, music, live TV, sports, and apps across 16 regions. You will be taken straight inside automatically after clicking Follow.
           </p>
 
           <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -189,7 +299,7 @@ export function FollowGate({ summary, onUnlock }: FollowGateProps) {
       </main>
 
       {/* Bottom Footer with Anime Logo */}
-      <footer className="border-t border-white/10 bg-[#0A0B0E]">
+      <footer className="relative z-10 border-t border-white/10 bg-[#0A0B0E]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1120px] items-center justify-between gap-4 px-6 py-4 text-xs text-zinc-500">
           <div className="flex items-center gap-2.5">
             <AnimeLogo className="h-5 w-5 shrink-0" />

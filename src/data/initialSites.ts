@@ -2286,472 +2286,6 @@ export const INITIAL_SITES: DirectorySite[] = [
     "description": "Anime · Egypt"
   },
   {
-    "id": "mng-1",
-    "name": "MangaBall",
-    "url": "https://mangaball.net/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States",
-      "Netherlands",
-      "Portugal",
-      "Finland"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-2",
-    "name": "Atsu",
-    "url": "https://atsu.moe/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-3",
-    "name": "Onisaga",
-    "url": "https://onisaga.com/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-4",
-    "name": "Kagane",
-    "url": "https://kagane.org/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-5",
-    "name": "AquaManga",
-    "url": "https://aquareader.org/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-6",
-    "name": "Comick",
-    "url": "https://comick.dev/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States",
-      "Japan",
-      "South Korea"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-7",
-    "name": "Comix",
-    "url": "https://comix.to/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-8",
-    "name": "MangaDot",
-    "url": "https://mangadot.net/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-9",
-    "name": "MangaBuddy",
-    "url": "https://mangabuddy1.co.uk/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-10",
-    "name": "Qtoon",
-    "url": "https://qtoon.org/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States",
-      "South Korea"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-11",
-    "name": "SpecterScans",
-    "url": "https://specterscans.com/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-12",
-    "name": "Mangago",
-    "url": "https://mangago.me/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-13",
-    "name": "MangaFire",
-    "url": "https://mangafire.to/home",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States",
-      "Netherlands",
-      "Portugal",
-      "Finland"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-14",
-    "name": "AllManga",
-    "url": "https://allmanga.to/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-15",
-    "name": "MangaKakalot",
-    "url": "https://www.mangagoku.com/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-16",
-    "name": "AsuraComic",
-    "url": "https://asurascans.com/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States",
-      "South Korea"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-17",
-    "name": "batcave",
-    "url": "https://batcave.biz/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-18",
-    "name": "ReadComicOnline",
-    "url": "https://readcomicsonline.ru/",
-    "category": "Manga",
-    "region": "Russia",
-    "regions": [
-      "Russia",
-      "United States"
-    ],
-    "access": "Free",
-    "language": "Russia",
-    "description": "Manga · Russia"
-  },
-  {
-    "id": "mng-19",
-    "name": "MangaHub",
-    "url": "https://mangahub.io/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-20",
-    "name": "WeebCentral",
-    "url": "https://weebcentral.com/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-21",
-    "name": "MangaKatana",
-    "url": "https://mangakatana.com/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-22",
-    "name": "AnimeZ",
-    "url": "https://mgread.io/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-23",
-    "name": "Mangaxo",
-    "url": "https://mangaxo.com/home",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-24",
-    "name": "King of Shojo",
-    "url": "https://kingofshojo.com",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-25",
-    "name": "natomanga",
-    "url": "https://saiyanmanga.com/",
-    "category": "Manga",
-    "region": "United States",
-    "regions": [
-      "United States"
-    ],
-    "access": "Free",
-    "language": "United States",
-    "description": "Manga · United States"
-  },
-  {
-    "id": "mng-26",
-    "name": "Toomics",
-    "url": "https://toomics.com/",
-    "category": "Manga",
-    "region": "South Korea",
-    "regions": [
-      "South Korea"
-    ],
-    "access": "Free",
-    "language": "South Korea",
-    "description": "Manga · South Korea"
-  },
-  {
-    "id": "mng-27",
-    "name": "Sushiscan",
-    "url": "https://sushiscan.net/",
-    "category": "Manga",
-    "region": "France",
-    "regions": [
-      "France"
-    ],
-    "access": "Free",
-    "language": "France",
-    "description": "Manga · France"
-  },
-  {
-    "id": "mng-28",
-    "name": "fujiscans",
-    "url": "https://fuji-scan.com/",
-    "category": "Manga",
-    "region": "France",
-    "regions": [
-      "France"
-    ],
-    "access": "Free",
-    "language": "France",
-    "description": "Manga · France"
-  },
-  {
-    "id": "mng-29",
-    "name": "Manga Scantrad",
-    "url": "https://manga-scantrad.io/",
-    "category": "Manga",
-    "region": "France",
-    "regions": [
-      "France"
-    ],
-    "access": "Free",
-    "language": "France",
-    "description": "Manga · France"
-  },
-  {
-    "id": "mng-30",
-    "name": "Manga Origines",
-    "url": "https://mangas-origines.fr/",
-    "category": "Manga",
-    "region": "France",
-    "regions": [
-      "France"
-    ],
-    "access": "Free",
-    "language": "France",
-    "description": "Manga · France"
-  },
-  {
-    "id": "mng-31",
-    "name": "PhenixScans",
-    "url": "https://phoenixscans.com/",
-    "category": "Manga",
-    "region": "France",
-    "regions": [
-      "France"
-    ],
-    "access": "Free",
-    "language": "France",
-    "description": "Manga · France"
-  },
-  {
-    "id": "mng-32",
-    "name": "Lelmanga",
-    "url": "https://lelmanga.com/",
-    "category": "Manga",
-    "region": "France",
-    "regions": [
-      "France"
-    ],
-    "access": "Free",
-    "language": "France",
-    "description": "Manga · France"
-  },
-  {
-    "id": "mng-33",
-    "name": "mangalivre",
-    "url": "https://mangalivre.blog/",
-    "category": "Manga",
-    "region": "Brazil",
-    "regions": [
-      "Brazil"
-    ],
-    "access": "Free",
-    "language": "Brazil",
-    "description": "Manga · Brazil"
-  },
-  {
-    "id": "mng-34",
-    "name": "MangaVault",
-    "url": "https://mangavault.lat/",
-    "category": "Manga",
-    "region": "Spain",
-    "regions": [
-      "Spain"
-    ],
-    "access": "Free",
-    "language": "Spain",
-    "description": "Manga · Spain"
-  },
-  {
-    "id": "mng-35",
-    "name": "mangaworldmx",
-    "url": "https://mangaworld.me/",
-    "category": "Manga",
-    "region": "Spain",
-    "regions": [
-      "Spain"
-    ],
-    "access": "Free",
-    "language": "Spain",
-    "description": "Manga · Spain"
-  },
-  {
     "id": "ltv-1",
     "name": "DaddyLive",
     "url": "https://thedaddy.li/",
@@ -3667,5 +3201,565 @@ export const INITIAL_SITES: DirectorySite[] = [
     "access": "App / Tool",
     "language": "Egypt",
     "description": "Apps · Egypt"
+  },
+  {
+    "id": "game-1",
+    "name": "CrazyGames",
+    "url": "https://www.crazygames.com/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Spain",
+      "Italy",
+      "Poland",
+      "Netherlands",
+      "Portugal",
+      "Finland"
+    ],
+    "access": "Free",
+    "language": "Multi-language",
+    "server": "Browser Games",
+    "description": "Free Games · Global Browser Games"
+  },
+  {
+    "id": "game-2",
+    "name": "AnkerGames",
+    "url": "https://ankergames.net/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "Germany",
+      "Netherlands"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Direct Download",
+    "description": "Free Games · Direct Download"
+  },
+  {
+    "id": "game-3",
+    "name": "FitGirl Repacks",
+    "url": "https://fitgirl-repacks.site/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "Russia",
+      "India",
+      "Germany",
+      "Brazil",
+      "Poland"
+    ],
+    "access": "Free",
+    "language": "Multi-language",
+    "server": "Repack / Magnet",
+    "description": "Free Games · Repack / Magnet"
+  },
+  {
+    "id": "game-4",
+    "name": "GameBounty",
+    "url": "https://gamebounty.st/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "Germany",
+      "Netherlands"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Direct Download",
+    "description": "Free Games · Direct Download"
+  },
+  {
+    "id": "game-5",
+    "name": "Kryo",
+    "url": "https://kryo.to/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Game Index",
+    "description": "Free Games · Game Index"
+  },
+  {
+    "id": "game-6",
+    "name": "ZeiGames",
+    "url": "https://zeigames.com/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Direct Download",
+    "description": "Free Games · Direct Download"
+  },
+  {
+    "id": "game-7",
+    "name": "GLoad",
+    "url": "https://gload.to/",
+    "category": "Free Games",
+    "region": "Germany",
+    "regions": [
+      "Germany",
+      "Netherlands",
+      "Poland",
+      "United States"
+    ],
+    "access": "Free",
+    "language": "German / English",
+    "server": "EU / DE Mirrors",
+    "description": "Free Games · EU / DE Mirrors"
+  },
+  {
+    "id": "game-8",
+    "name": "The Dark Games",
+    "url": "https://the-dark-games.com/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Direct Download",
+    "description": "Free Games · Direct Download"
+  },
+  {
+    "id": "game-9",
+    "name": "KaOsKrew",
+    "url": "https://kaoskrew.org/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "Germany",
+      "Netherlands"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Repack / Global",
+    "description": "Free Games · Repack / Global"
+  },
+  {
+    "id": "game-10",
+    "name": "M4CKD0GE Repacks",
+    "url": "https://m4ckd0ge-repacks.site/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "Germany",
+      "Netherlands"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Repack / Global",
+    "description": "Free Games · Repack / Global"
+  },
+  {
+    "id": "game-11",
+    "name": "Klisza",
+    "url": "https://klisza.uk/",
+    "category": "Free Games",
+    "region": "Poland",
+    "regions": [
+      "Poland",
+      "Germany",
+      "Netherlands",
+      "United States"
+    ],
+    "access": "Free",
+    "language": "Polish / English",
+    "logoUrl": "https://klisza.uk/favicon-32x32.png",
+    "server": "PL / EU Server",
+    "description": "Free Games · PL / EU Server"
+  },
+  {
+    "id": "game-12",
+    "name": "The Gaming Emporium",
+    "url": "https://thegamingemporium.com/categories/open-source/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "Germany",
+      "Netherlands"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Open-Source",
+    "description": "Free Games · Open-Source Index"
+  },
+  {
+    "id": "game-13",
+    "name": "FileCR",
+    "url": "https://filecr.com/home/",
+    "category": "Free Games",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "Brazil",
+      "Egypt"
+    ],
+    "access": "Free",
+    "language": "Multi-language",
+    "server": "Apps & Games CDN",
+    "description": "Free Games · Apps & Games CDN"
+  },
+  {
+    "id": "music-1",
+    "name": "Jango",
+    "url": "https://www.jango.com/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Spain",
+      "Italy",
+      "Poland",
+      "Netherlands",
+      "Portugal",
+      "Finland"
+    ],
+    "access": "Free",
+    "language": "Multi-language",
+    "server": "Web Radio",
+    "description": "Music · Free Online Radio"
+  },
+  {
+    "id": "music-2",
+    "name": "LastWave",
+    "url": "https://lastwave.app/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Japan",
+      "South Korea",
+      "Spain",
+      "Italy",
+      "Poland",
+      "Netherlands"
+    ],
+    "access": "App / Tool",
+    "language": "Multi-language",
+    "server": "Open-Source App",
+    "description": "Music · Open-Source Music Client"
+  },
+  {
+    "id": "music-3",
+    "name": "Spotify",
+    "url": "https://open.spotify.com/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Japan",
+      "South Korea",
+      "Spain",
+      "Italy",
+      "Poland",
+      "Netherlands",
+      "Portugal",
+      "Finland",
+      "Egypt",
+      "Kurdistan"
+    ],
+    "access": "Free",
+    "language": "Multi-language",
+    "server": "Web & App",
+    "description": "Music · Global Web & App"
+  },
+  {
+    "id": "music-4",
+    "name": "Amazon Music",
+    "url": "https://music.amazon.in/",
+    "category": "Music",
+    "region": "India",
+    "regions": [
+      "India",
+      "United States",
+      "Germany",
+      "France",
+      "Brazil",
+      "Japan",
+      "Spain",
+      "Italy"
+    ],
+    "access": "Paid",
+    "language": "Multi-language",
+    "server": "IN Web & App",
+    "description": "Music · Amazon Music India"
+  },
+  {
+    "id": "music-5",
+    "name": "Monochrome",
+    "url": "https://monochrome.st/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Netherlands",
+      "Portugal",
+      "Finland"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Global Web / PWA",
+    "description": "Music · Minimalist Web / PWA Player"
+  },
+  {
+    "id": "music-6",
+    "name": "Spotube",
+    "url": "https://spotube.org/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Japan",
+      "South Korea",
+      "Spain",
+      "Italy",
+      "Poland",
+      "Netherlands",
+      "Portugal",
+      "Finland"
+    ],
+    "access": "App / Tool",
+    "language": "Multi-language",
+    "server": "Open-Source App",
+    "description": "Music · Open-Source Cross-Platform App"
+  },
+  {
+    "id": "music-7",
+    "name": "SoundCloud",
+    "url": "https://soundcloud.com/",
+    "category": "Music",
+    "region": "Germany",
+    "regions": [
+      "Germany",
+      "United States",
+      "India",
+      "France",
+      "Brazil",
+      "Japan",
+      "South Korea",
+      "Spain",
+      "Italy",
+      "Poland",
+      "Netherlands",
+      "Portugal",
+      "Finland",
+      "Egypt"
+    ],
+    "access": "Free",
+    "language": "Multi-language",
+    "server": "Web & App",
+    "description": "Music · Global Web & App"
+  },
+  {
+    "id": "music-8",
+    "name": "Bandcamp",
+    "url": "https://bandcamp.com/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Japan",
+      "South Korea",
+      "Spain",
+      "Italy",
+      "Poland",
+      "Netherlands",
+      "Portugal",
+      "Finland"
+    ],
+    "access": "Free",
+    "language": "Multi-language",
+    "logoUrl": "https://icon.horse/icon/bandcamp.com",
+    "server": "Web & App",
+    "description": "Music · Independent Music Web & App"
+  },
+  {
+    "id": "music-9",
+    "name": "SoundClick",
+    "url": "https://www.soundclick.com/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Spain",
+      "Italy",
+      "Netherlands"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Global Web",
+    "description": "Music · Indie Artists & Beats"
+  },
+  {
+    "id": "music-10",
+    "name": "Musopen",
+    "url": "https://musopen.org/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Japan",
+      "South Korea",
+      "Spain",
+      "Italy",
+      "Poland",
+      "Netherlands",
+      "Portugal",
+      "Finland",
+      "Egypt"
+    ],
+    "access": "Free",
+    "language": "English",
+    "logoUrl": "https://icons.duckduckgo.com/ip3/musopen.org.ico",
+    "server": "Global Library",
+    "description": "Music · Public Domain Classical"
+  },
+  {
+    "id": "music-11",
+    "name": "Audiomack",
+    "url": "https://audiomack.com/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Spain",
+      "Italy",
+      "Egypt"
+    ],
+    "access": "Free",
+    "language": "Multi-language",
+    "server": "Web & App",
+    "description": "Music · Global Web & App"
+  },
+  {
+    "id": "music-12",
+    "name": "Jamendo",
+    "url": "https://www.jamendo.com/start",
+    "category": "Music",
+    "region": "France",
+    "regions": [
+      "France",
+      "Germany",
+      "Spain",
+      "Italy",
+      "Netherlands",
+      "Portugal",
+      "Poland",
+      "Finland",
+      "United States",
+      "India",
+      "Brazil"
+    ],
+    "access": "Free",
+    "language": "Multi-language",
+    "logoUrl": "https://icon.horse/icon/jamendo.com",
+    "server": "EU / Global Web",
+    "description": "Music · Independent EU / Global"
+  },
+  {
+    "id": "music-13",
+    "name": "Uppbeat",
+    "url": "https://uppbeat.io/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Spain",
+      "Italy",
+      "Netherlands",
+      "Poland",
+      "Portugal",
+      "Finland"
+    ],
+    "access": "Free",
+    "language": "English",
+    "server": "Creator Web",
+    "description": "Music · Creator Music & SFX"
+  },
+  {
+    "id": "music-14",
+    "name": "Freefy",
+    "url": "https://freefy.app/",
+    "category": "Music",
+    "region": "United States",
+    "regions": [
+      "United States",
+      "India",
+      "Germany",
+      "France",
+      "Brazil",
+      "Spain",
+      "Italy",
+      "Netherlands",
+      "Poland",
+      "Portugal",
+      "Finland"
+    ],
+    "access": "Free",
+    "language": "Multi-language",
+    "logoUrl": "https://icon.horse/icon/freefy.app",
+    "server": "Web & App",
+    "description": "Music · Ad-Free Web & App Player"
   }
 ];

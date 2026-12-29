@@ -6,6 +6,7 @@ import {
   CATEGORIES,
   CategoryId,
   DirectorySite,
+  INITIAL_SITES,
   REGIONS,
   RegionId,
   isSafeHttpUrl,
@@ -391,7 +392,7 @@ export function ManageLinksModal({
                         className="inline-flex items-center gap-1.5 text-xs text-zinc-400 hover:text-zinc-200 cursor-pointer"
                       >
                         <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                        <span>Restore 273 Default Sites</span>
+                        <span>Restore {INITIAL_SITES.length} Default Sites</span>
                       </button>
                     ) : (
                       <div className="flex items-center gap-2">
@@ -506,7 +507,7 @@ export function ManageLinksModal({
                   rows={6}
                   value={bulkText}
                   onChange={(e) => setBulkText(e.target.value)}
-                  placeholder={`https://example.com/\nExample Anime | https://example.org/ | Anime | United States\nExample Manga | https://example.net/ | Manga | Japan`}
+                  placeholder={`https://example.com/\nExample Anime | https://example.org/ | Anime | United States\nExample Game | https://example.net/ | Free Games | United States`}
                   className="mt-1.5 w-full rounded-lg border border-white/12 bg-[#0D0F14] px-3.5 py-2.5 font-mono-tabular text-xs text-white placeholder:text-zinc-500 focus:border-amber-400 focus:outline-none"
                 />
               </div>

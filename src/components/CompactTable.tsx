@@ -33,14 +33,15 @@ export function CompactTable({
   };
 
   return (
-    <div className="overflow-x-auto rounded-xl border border-white/10 bg-[#12141B]">
+    <div className="overflow-x-auto rounded-xl border border-white/12 bg-[#12141B]/72 backdrop-blur-sm">
       <table className="w-full border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-white/10 bg-[#0E1016] text-xs font-medium text-zinc-400">
+          <tr className="border-b border-white/10 bg-[#0E1016]/80 text-xs font-medium text-zinc-400">
             <th className="w-14 px-4 py-2.5 font-mono-tabular">#</th>
             <th className="px-4 py-2.5">Site Name</th>
             <th className="px-4 py-2.5">Category</th>
             <th className="px-4 py-2.5">Region</th>
+            <th className="px-4 py-2.5">Server</th>
             <th className="px-4 py-2.5">URL</th>
             <th className="px-4 py-2.5 text-right">Action</th>
           </tr>
@@ -51,6 +52,11 @@ export function CompactTable({
             const regionCode = REGION_CODES[site.region] ?? site.region;
             const isCopied = copiedId === site.id;
             const safeUrl = isSafeHttpUrl(site.url) ? site.url : '#';
+            const serverRegions =
+              Array.isArray(site.regions) && site.regions.length > 0 ? site.regions : [site.region];
+            const extraRegionsCount = Math.max(0, serverRegions.length - 1);
+            const serverLabel =
+              site.server ?? (serverRegions.length > 1 ? `${serverRegions.length} regions` : regionCode);
             return (
               <tr
                 key={site.id}
@@ -61,7 +67,13 @@ export function CompactTable({
                 </td>
                 <td className="px-4 py-1.5 font-medium text-white whitespace-nowrap">
                   <div className="inline-flex items-center gap-2">
-                    <SiteLogo name={site.name} url={site.url} category={site.category} size="sm" />
+                    <SiteLogo
+                      name={site.name}
+                      url={site.url}
+                      logoUrl={site.logoUrl}
+                      category={site.category}
+                      size="sm"
+                    />
                     <span>{site.name}</span>
                   </div>
                 </td>
@@ -72,11 +84,27 @@ export function CompactTable({
                   </div>
                 </td>
                 <td className="px-4 py-1.5 text-xs text-zinc-300 whitespace-nowrap">
-                  <div className="inline-flex items-center gap-1.5">
+                  <div
+                    title={`Servers: ${serverRegions.join(', ')}`}
+                    className="inline-flex items-center gap-1.5"
+                  >
                     <RegionFlag region={site.region} size="sm" />
                     <span className="font-mono-tabular text-zinc-400">{regionCode}</span>
                     <span>{site.region}</span>
+                    {extraRegionsCount > 0 && (
+                      <span className="rounded bg-white/8 px-1 py-px font-mono-tabular text-[10px] text-zinc-300">
+                        +{extraRegionsCount}
+                      </span>
+                    )}
                   </div>
+                </td>
+                <td className="px-4 py-1.5 text-xs text-zinc-300 whitespace-nowrap">
+                  <span
+                    title={`Servers: ${serverRegions.join(', ')}`}
+                    className="rounded border border-white/10 bg-white/[0.04] px-1.5 py-0.5 text-[11px]"
+                  >
+                    {serverLabel}
+                  </span>
                 </td>
                 <td className="px-4 py-1.5 font-mono-tabular text-xs text-zinc-400 max-w-[240px] truncate">
                   {domain}

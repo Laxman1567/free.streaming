@@ -1,10 +1,11 @@
 export type CategoryId =
   | 'Movies & Shows'
   | 'Anime'
-  | 'Manga'
   | 'Live TV & Sports'
   | 'Paid Services'
-  | 'Apps';
+  | 'Apps'
+  | 'Free Games'
+  | 'Music';
 
 export type RegionId =
   | 'United States'
@@ -36,15 +37,18 @@ export interface DirectorySite {
   access: AccessModel;
   description: string;
   language: string;
+  logoUrl?: string;
+  server?: string;
 }
 
 export const CATEGORIES: CategoryId[] = [
   'Movies & Shows',
   'Anime',
-  'Manga',
   'Live TV & Sports',
   'Paid Services',
   'Apps',
+  'Free Games',
+  'Music',
 ];
 
 export const REGIONS: RegionId[] = [

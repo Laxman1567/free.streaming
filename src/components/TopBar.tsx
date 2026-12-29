@@ -17,9 +17,9 @@ export function TopBar({ onResetTop }: TopBarProps) {
             e.preventDefault();
             onResetTop();
           }}
-          className="inline-flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
+          className="group inline-flex items-center gap-2.5 font-display text-lg font-semibold tracking-tight text-white whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded-sm"
         >
-          <AnimeLogo className="h-8 w-8" />
+          <AnimeLogo className="h-8 w-8 transition-transform duration-500 ease-in-out group-hover:rotate-[360deg] motion-reduce:transform-none" />
           <span>Nachindhaa</span>
         </a>
 

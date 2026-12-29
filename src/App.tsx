@@ -13,6 +13,7 @@ import {
   Table2,
   X,
 } from 'lucide-react';
+import cartoonNightBg from './assets/images/cartoon_night_bg_1798558275371.jpg';
 import { AnimeLogo } from './components/AnimeLogo';
 import {
   CATEGORY_BUTTON_STYLES,
@@ -46,7 +47,7 @@ function categoryAnchorId(cat: CategoryId): string {
 }
 
 const UNLOCK_STORAGE_KEY = 'nachindhaa_follow_unlocked_v2';
-const SITES_STORAGE_KEY = 'nachindhaa_directory_sites_v4';
+const SITES_STORAGE_KEY = 'nachindhaa_directory_sites_v7';
 
 function loadStoredSites(): DirectorySite[] {
   try {
@@ -132,10 +133,11 @@ export default function App() {
     const map: Record<CategoryId, number> = {
       'Movies & Shows': 0,
       Anime: 0,
-      Manga: 0,
       'Live TV & Sports': 0,
       'Paid Services': 0,
       Apps: 0,
+      'Free Games': 0,
+      Music: 0,
     };
     for (const s of uniqueSites) {
       if (selectedRegion === 'All' || siteMatchesRegion(s, selectedRegion)) {
@@ -185,7 +187,8 @@ export default function App() {
       }
       if (query) {
         const code = REGION_CODES[site.region] ?? '';
-        const hay = `${site.name} ${site.url} ${site.category} ${site.region} ${code}`.toLowerCase();
+        const serverRegions = Array.isArray(site.regions) ? site.regions.join(' ') : '';
+        const hay = `${site.name} ${site.url} ${site.category} ${site.region} ${serverRegions} ${site.server ?? ''} ${code}`.toLowerCase();
         if (!hay.includes(query)) return false;
       }
       return true;
@@ -360,7 +363,16 @@ export default function App() {
   const isOwner = true;
 
   return (
-    <div id="top" className="min-h-screen bg-[#0A0B0E] text-[#F3F4F6]">
+    <div id="top" className="relative min-h-screen bg-[#0A0B0E] text-[#F3F4F6]">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-cover bg-center bg-no-repeat opacity-70"
+        style={{ backgroundImage: `url(${cartoonNightBg})` }}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 z-0 bg-[#0A0B0E]/50"
+      />
       <TopBar
         onResetTop={() => {
           setSelectedCategory('All');
@@ -368,9 +380,9 @@ export default function App() {
         }}
       />
 
-      <main className="mx-auto max-w-[1600px] px-4 sm:px-6 py-5 space-y-5">
+      <main className="relative z-10 mx-auto max-w-[1600px] px-4 sm:px-6 py-5 space-y-5">
         {/* Compact Workspace Header Bar */}
-        <section className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-[#12141B] px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
+        <section className="flex flex-col gap-4 rounded-2xl border border-white/12 bg-[#12141B]/72 backdrop-blur-sm px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
           <div>
             <div className="flex flex-wrap items-center gap-2 text-xs text-zinc-400">
               <span className="font-medium text-amber-400">
@@ -565,8 +577,8 @@ export default function App() {
               onClick={() => setSelectedCategory('All')}
               className={`group relative flex min-h-[84px] flex-col justify-center gap-1 overflow-hidden rounded-xl border px-4 py-3 text-left transition-all duration-200 ease-out hover:-translate-y-1 hover:translate-x-0.5 motion-reduce:transform-none cursor-pointer ${
                 selectedCategory === 'All'
-                  ? 'border-white bg-white text-zinc-950 shadow-lg shadow-white/15'
-                  : 'border-white/10 bg-[#131722] text-white hover:border-amber-400/60 hover:bg-amber-500/10'
+                  ? 'border-white bg-white/95 text-zinc-950 shadow-lg shadow-white/15'
+                  : 'border-white/12 bg-[#131722]/72 backdrop-blur-sm text-white hover:border-amber-400/60 hover:bg-amber-500/15'
               }`}
             >
               <span
@@ -581,7 +593,7 @@ export default function App() {
                 active={selectedCategory === 'All'}
               />
               <span className="font-display text-sm sm:text-[15px] font-bold leading-tight">
-                Everything
+                Categories
               </span>
               <span
                 className={`font-mono-tabular text-xs ${
@@ -647,8 +659,8 @@ export default function App() {
                 onClick={() => setSelectedRegion('All')}
                 className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                   selectedRegion === 'All'
-                    ? 'bg-white text-zinc-950 font-semibold'
-                    : 'border border-white/10 bg-[#12141B] text-zinc-300 hover:border-white/25 hover:text-white'
+                    ? 'bg-white/95 text-zinc-950 font-semibold'
+                    : 'border border-white/12 bg-[#12141B]/72 backdrop-blur-sm text-zinc-300 hover:border-white/25 hover:text-white'
                 }`}
               >
                 <RegionFlag region="All" />
@@ -666,7 +678,7 @@ export default function App() {
                     className={`inline-flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       active
                         ? 'bg-amber-500 text-zinc-950 font-semibold'
-                        : 'border border-white/10 bg-[#12141B] text-zinc-300 hover:border-white/25 hover:text-white'
+                        : 'border border-white/12 bg-[#12141B]/72 backdrop-blur-sm text-zinc-300 hover:border-white/25 hover:text-white'
                     }`}
                   >
                     <RegionFlag region={region} size="sm" />
@@ -796,7 +808,7 @@ export default function App() {
       </main>
 
       {/* Quiet Footer with Anime Logo & Access Granted */}
-      <footer className="mt-14 border-t border-white/10 bg-[#0A0B0E]">
+      <footer className="relative z-10 mt-14 border-t border-white/10 bg-[#0A0B0E]/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1600px] flex-col gap-4 px-4 sm:px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-wrap items-center gap-3 text-xs text-zinc-400">
             <AnimeLogo className="h-6 w-6 shrink-0" />
